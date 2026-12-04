@@ -3,7 +3,7 @@ import dynamic from 'next/dynamic';
 import Script from 'next/script';
 import { GoogleAnalytics } from '@next/third-parties/google';
 import { LazyMotion, domAnimation } from 'framer-motion';
-import { Analytics } from '@vercel/analytics/react';
+import { Analytics } from '@vercel/analytics/next';
 import { SpeedInsights } from '@vercel/speed-insights/next';
 import './globals.css';
 import Navbar from '@/components/layout/Navbar';
