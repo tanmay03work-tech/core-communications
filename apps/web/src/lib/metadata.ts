@@ -1,12 +1,9 @@
 import type {Metadata} from 'next';
-import {SITE} from '@/lib/constants';
 import {getSanityImageUrl} from '@/lib/sanity/image';
-import type {PageSeoData, SanityImage, SeoData, SiteSettings} from '@/types';
+import type {SanityImage} from '@/types';
 
-const LOCAL_SITE_URL = 'http://localhost:3000';
+const DEFAULT_SITE_URL = 'https://www.corecommunication.biz';
 const BRAND_NAME = 'Core Communications';
-
-export type MarketingPageSeoKey = keyof NonNullable<PageSeoData>;
 
 type BuildMetadataInput = {
   title: string;
@@ -14,14 +11,10 @@ type BuildMetadataInput = {
   pathname?: string;
   ogImage?: SanityImage | null;
   ogType?: 'website' | 'article';
-};
-
-type ResolvePageMetadataInput = {
-  pathname: string;
-  fallbackTitle: string;
-  fallbackDescription: string;
-  pageSeo?: SeoData;
-  ogType?: 'website' | 'article';
+  /** Use the title as it is, without the brand suffix. */
+  absoluteTitle?: boolean;
+  publishedTime?: string;
+  modifiedTime?: string;
 };
 
 type OpenGraphImage = {
@@ -31,24 +24,12 @@ type OpenGraphImage = {
   alt: string;
 };
 
-function normalizeSiteUrl(value?: string) {
-  if (!value) {
-    return LOCAL_SITE_URL;
-  }
-
-  try {
-    return new URL(value).toString().replace(/\/$/, '');
-  } catch {
-    return LOCAL_SITE_URL;
-  }
-}
-
 export function getSiteUrl() {
-  return normalizeSiteUrl(process.env.NEXT_PUBLIC_SITE_URL);
-}
-
-export function getSiteOrigin() {
-  return new URL(getSiteUrl());
+  try {
+    return new URL(process.env.NEXT_PUBLIC_SITE_URL || DEFAULT_SITE_URL).origin;
+  } catch {
+    return DEFAULT_SITE_URL;
+  }
 }
 
 export function getAbsoluteUrl(pathname = '/') {
@@ -69,6 +50,12 @@ export function getSiteVerificationMetadata() {
   };
 }
 
+/** Drops CMS text that is only hashtags, which is of no use as a title or a summary. */
+export function meaningfulText(text: string | null | undefined) {
+  const clean = text?.replace(/\s+/g, ' ').trim() ?? '';
+  return clean.replace(/#[\p{L}\p{N}_]+/gu, '').trim() ? clean : undefined;
+}
+
 function normalizeTitle(title: string) {
   return title.replace(/\s*\|\s*Core Communications$/i, '').trim();
 }
@@ -82,7 +69,7 @@ export function buildOgImageUrl({
   description?: string;
   type?: string;
 }) {
-  const url = new URL('/api/og', getSiteUrl());
+  const url = new URL('/og', getSiteUrl());
   url.searchParams.set('title', title);
 
   if (description) {
@@ -113,13 +100,16 @@ export function buildMetadata({
   pathname = '/',
   ogImage,
   ogType = 'website',
+  absoluteTitle = false,
+  publishedTime,
+  modifiedTime,
 }: BuildMetadataInput): Metadata {
   const normalizedTitle = normalizeTitle(title);
   const canonical = getAbsoluteUrl(pathname);
   const image = getMetadataImage(normalizedTitle, description, ogImage);
 
   return {
-    title: normalizedTitle,
+    title: absoluteTitle ? {absolute: title} : normalizedTitle,
     description,
     alternates: {
       canonical,
@@ -127,7 +117,7 @@ export function buildMetadata({
     openGraph: {
       title: normalizedTitle,
       description,
-      type: ogType,
+      ...(ogType === 'article' ? {type: 'article', publishedTime, modifiedTime} : {type: 'website'}),
       url: canonical,
       siteName: BRAND_NAME,
       locale: 'en_AU',
@@ -139,46 +129,5 @@ export function buildMetadata({
       description,
       images: [image.url],
     },
-  };
-}
-
-export function resolvePageMetadata({
-  pathname,
-  fallbackTitle,
-  fallbackDescription,
-  pageSeo,
-  ogType = 'website',
-}: ResolvePageMetadataInput) {
-  return buildMetadata({
-    title: pageSeo?.metaTitle || fallbackTitle,
-    description: pageSeo?.metaDescription || fallbackDescription,
-    pathname,
-    ogImage: pageSeo?.ogImage,
-    ogType,
-  });
-}
-
-export function getMarketingPageSeo(siteSettings: SiteSettings | null | undefined, page: MarketingPageSeoKey) {
-  return siteSettings?.pageSeo?.[page];
-}
-
-export function getDefaultSiteDescription(siteSettings: SiteSettings | null | undefined) {
-  return siteSettings?.seo?.metaDescription || SITE.description;
-}
-
-export function getDefaultSiteOgImage(siteSettings: SiteSettings | null | undefined) {
-  return siteSettings?.seo?.ogImage;
-}
-
-export function getOrganizationStructuredData(siteSettings: SiteSettings | null | undefined) {
-  const sameAs = siteSettings?.socialLinks?.map((item) => item.url).filter(Boolean) ?? [];
-
-  return {
-    '@context': 'https://schema.org',
-    '@type': 'Organization',
-    name: BRAND_NAME,
-    url: getSiteUrl(),
-    logo: getAbsoluteUrl('/logo.png'),
-    sameAs,
   };
 }

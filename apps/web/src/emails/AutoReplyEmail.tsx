@@ -10,7 +10,7 @@ import {
   Section,
   Text,
 } from '@react-email/components';
-import { getSiteUrl } from '@/lib/resend';
+import {getSiteUrl} from '@/lib/metadata';
 
 type AutoReplyEmailProps = {
   name: string;
@@ -18,7 +18,7 @@ type AutoReplyEmailProps = {
 
 export function AutoReplyEmail({ name }: AutoReplyEmailProps) {
   const siteUrl = getSiteUrl();
-  const logoUrl = `${siteUrl}/core_logo_clean.svg`;
+  const logoUrl = `${siteUrl}/brand/logo-email.png`;
 
   return (
     <Html>

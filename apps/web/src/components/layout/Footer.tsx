@@ -52,7 +52,7 @@ export default function Footer() {
 
           {/* Brand column */}
           <div className="flex flex-col gap-4">
-            <BrandLockup footer />
+            <BrandLockup />
             <p className="max-w-[320px] font-sans text-[0.88rem] font-normal leading-[1.65] text-white/78">
               {SITE.description}
             </p>
@@ -66,9 +66,9 @@ export default function Footer() {
 
           {/* Navigation */}
           <div className="flex flex-col gap-4 md:pt-1">
-            <h4 className="break-words text-[0.64rem] font-bold uppercase tracking-[0.2em] text-white sm:tracking-[0.24em]">
+            <h2 className="break-words text-[0.64rem] font-bold uppercase tracking-[0.2em] text-white sm:tracking-[0.24em]">
               Navigation
-            </h4>
+            </h2>
             <ul className="flex list-none flex-col gap-2.5">
               {FOOTER.services.map((link) => (
                 <li key={link.label}>
@@ -87,9 +87,9 @@ export default function Footer() {
 
           {/* Contact card */}
           <div className="flex flex-col gap-4 md:pt-1">
-            <h4 className="break-words text-[0.64rem] font-bold uppercase tracking-[0.2em] text-white sm:tracking-[0.24em]">
+            <h2 className="break-words text-[0.64rem] font-bold uppercase tracking-[0.2em] text-white sm:tracking-[0.24em]">
               Contacts
-            </h4>
+            </h2>
             <div className="rounded-[1rem] border border-white/12 bg-white/[0.04] p-4 backdrop-blur-sm">
               {/* Top gradient line */}
               <div className="mb-3 h-px w-full bg-[linear-gradient(90deg,rgba(201,149,42,0.6),rgba(0,184,150,0.24),transparent)]" />

@@ -189,6 +189,8 @@ export default function ResponsiveSanityImage({
 
             {/* Scrollable Infographic Image View */}
             <div className="max-h-[82vh] overflow-auto p-2">
+              {/* The original file, at full size, is the point of this view. */}
+              {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={rawFallbackSrc || primarySrc}
                 alt={altText}

@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState, useMemo } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Users, Mail, Phone, Search, RefreshCw, Calendar, BookOpen, FileSpreadsheet, Lock, KeyRound, ShieldAlert, LogOut, ArrowRight } from 'lucide-react';
 import { Container } from '@/components/layout/Container';
 
@@ -14,8 +14,14 @@ type Lead = {
   submittedAt: string;
 };
 
+/** Quotes a CSV cell and stops spreadsheets from running it as a formula. */
+function toCsvCell(value: string) {
+  const isPhone = /^\+[\d\s().-]+$/.test(value);
+  const safe = !isPhone && /^[=+\-@\t\r]/.test(value) ? `'${value}` : value;
+  return `"${safe.replace(/"/g, '""')}"`;
+}
+
 export default function AdminLeadsPage() {
-  const [passcode, setPasscode] = useState('');
   const [inputPasscode, setInputPasscode] = useState('');
   const [isAuthenticated, setIsAuthenticated] = useState<boolean | null>(null);
   const [leads, setLeads] = useState<Lead[]>([]);
@@ -24,68 +30,69 @@ export default function AdminLeadsPage() {
   const [loginError, setLoginError] = useState('');
   const [searchTerm, setSearchTerm] = useState('');
 
-  useEffect(() => {
-    try {
-      const savedPasscode = localStorage.getItem('core_admin_passcode');
-      if (savedPasscode) {
-        setPasscode(savedPasscode);
-        verifyAndFetchLeads(savedPasscode);
-      } else {
-        setIsAuthenticated(false);
-      }
-    } catch {
-      setIsAuthenticated(false);
-    }
-  }, []);
-
-  const verifyAndFetchLeads = async (passcodeToTry: string) => {
+  const loadLeads = useCallback(async () => {
     setLoading(true);
     setError('');
-    setLoginError('');
 
     try {
-      const res = await fetch('/api/blog-lead', {
-        headers: { 'x-admin-passcode': passcodeToTry },
-        cache: 'no-store',
-      });
+      const response = await fetch('/api/admin/leads', { cache: 'no-store' });
 
-      if (res.status === 401) {
+      if (response.status === 401) {
         setIsAuthenticated(false);
-        setLoginError('Invalid Admin Passcode. Please try again.');
-        localStorage.removeItem('core_admin_passcode');
         return;
       }
 
-      if (!res.ok) {
-        throw new Error('Failed to load lead data');
+      setIsAuthenticated(true);
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error);
+
+      setLeads(data.leads);
+      if (!data.storageConfigured) {
+        setError('Lead storage is not connected yet. Add SANITY_API_WRITE_TOKEN in the hosting settings.');
+      }
+    } catch {
+      setIsAuthenticated((current) => current ?? false);
+      setError('Lead data could not be loaded.');
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    // Earlier versions kept the passcode in the browser.
+    localStorage.removeItem('core_admin_passcode');
+    void loadLeads();
+  }, [loadLeads]);
+
+  const handleLoginSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setLoading(true);
+    setLoginError('');
+
+    try {
+      const response = await fetch('/api/admin/session', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ passcode: inputPasscode }),
+      });
+
+      if (!response.ok) {
+        const data = await response.json();
+        setLoginError(data.error);
+        return;
       }
 
-      const data = await res.json();
-      setLeads(data.leads || []);
-      setIsAuthenticated(true);
-      setPasscode(passcodeToTry);
-      localStorage.setItem('core_admin_passcode', passcodeToTry);
-    } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'Error fetching lead data';
-      setError(msg);
+      setInputPasscode('');
+      await loadLeads();
+    } catch {
+      setLoginError('The server could not be reached. Please try again.');
     } finally {
       setLoading(false);
     }
   };
 
-  const handleLoginSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!inputPasscode.trim()) {
-      setLoginError('Please enter the admin passcode.');
-      return;
-    }
-    verifyAndFetchLeads(inputPasscode.trim());
-  };
-
-  const handleLockDashboard = () => {
-    localStorage.removeItem('core_admin_passcode');
-    setPasscode('');
-    setInputPasscode('');
+  const handleLockDashboard = async () => {
+    await fetch('/api/admin/session', { method: 'DELETE' });
     setIsAuthenticated(false);
     setLeads([]);
   };
@@ -106,35 +113,29 @@ export default function AdminLeadsPage() {
     if (leads.length === 0) return;
 
     const headers = ['ID', 'Full Name', 'Email Address', 'Phone Number', 'Blog Article Title', 'Blog Slug', 'Submission Date'];
-    const csvRows = [
-      headers.join(','),
-      ...filteredLeads.map((lead) =>
-        [
-          `"${lead.id}"`,
-          `"${lead.name.replace(/"/g, '""')}"`,
-          `"${lead.email.replace(/"/g, '""')}"`,
-          `"${lead.phone.replace(/"/g, '""')}"`,
-          `"${(lead.blogTitle || '').replace(/"/g, '""')}"`,
-          `"${(lead.blogSlug || '').replace(/"/g, '""')}"`,
-          `"${new Date(lead.submittedAt).toLocaleString()}"`,
-        ].join(',')
-      ),
-    ];
-
-    const csvContent = 'data:text/csv;charset=utf-8,' + csvRows.join('\n');
-    const encodedUri = encodeURI(csvContent);
+    const rows = filteredLeads.map((lead) => [
+      lead.id,
+      lead.name,
+      lead.email,
+      lead.phone,
+      lead.blogTitle ?? '',
+      lead.blogSlug ?? '',
+      new Date(lead.submittedAt).toLocaleString(),
+    ]);
+    const csv = [headers, ...rows].map((row) => row.map(toCsvCell).join(',')).join('\r\n');
+    // The byte order mark makes Excel read the file as UTF-8.
+    const url = URL.createObjectURL(new Blob(['\uFEFF', csv], { type: 'text/csv;charset=utf-8' }));
     const link = document.createElement('a');
-    link.setAttribute('href', encodedUri);
-    link.setAttribute('download', `blog_leads_${new Date().toISOString().split('T')[0]}.csv`);
-    document.body.appendChild(link);
+    link.href = url;
+    link.download = `blog_leads_${new Date().toISOString().split('T')[0]}.csv`;
     link.click();
-    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
   };
 
   // Render Passcode Lock Screen if not authenticated
   if (isAuthenticated === false) {
     return (
-      <main className="min-h-screen bg-navy text-white flex items-center justify-center py-24 px-4">
+      <div className="min-h-screen bg-navy text-white flex items-center justify-center py-24 px-4">
         <div className="w-full max-w-md border border-white/15 bg-white/[0.04] p-8 shadow-2xl backdrop-blur-md">
           <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-accent/15 text-accent">
             <Lock className="h-7 w-7" />
@@ -165,6 +166,7 @@ export default function AdminLeadsPage() {
                 <input
                   id="admin-passcode"
                   type="password"
+                  autoComplete="current-password"
                   required
                   placeholder="Enter passcode..."
                   value={inputPasscode}
@@ -188,24 +190,24 @@ export default function AdminLeadsPage() {
             Protected Admin Area • Core Communications
           </div>
         </div>
-      </main>
+      </div>
     );
   }
 
   // Hydration state loader
   if (isAuthenticated === null) {
     return (
-      <main className="min-h-screen bg-surface-light flex items-center justify-center">
+      <div className="min-h-screen bg-surface-light flex items-center justify-center">
         <div className="flex items-center gap-3 text-sm text-navy/60">
           <RefreshCw className="h-5 w-5 animate-spin text-primary" />
           <span>Verifying security credentials...</span>
         </div>
-      </main>
+      </div>
     );
   }
 
   return (
-    <main className="min-h-screen bg-surface-light text-navy pb-24 pt-32 md:pt-36">
+    <div className="min-h-screen bg-surface-light text-navy pb-24 pt-32 md:pt-36">
       <Container className="max-w-7xl">
         {/* Header */}
         <div className="flex flex-col gap-4 border-b border-navy/10 pb-8 md:flex-row md:items-end md:justify-between">
@@ -224,7 +226,7 @@ export default function AdminLeadsPage() {
 
           <div className="flex flex-wrap items-center gap-3">
             <button
-              onClick={() => verifyAndFetchLeads(passcode)}
+              onClick={() => void loadLeads()}
               disabled={loading}
               className="inline-flex items-center gap-2 border border-navy/15 bg-white px-4 py-2.5 text-xs font-bold uppercase tracking-widest text-navy transition-colors hover:bg-navy/5 disabled:opacity-50"
             >
@@ -269,7 +271,7 @@ export default function AdminLeadsPage() {
             <div className="mt-2 font-heading text-3xl font-bold text-navy">
               {new Set(leads.map((l) => l.email.toLowerCase())).size}
             </div>
-            <div className="mt-1 text-[0.72rem] text-navy/50">Verified unique email addresses</div>
+            <div className="mt-1 text-[0.72rem] text-navy/50">Unique email addresses</div>
           </div>
 
           <div className="border border-navy/10 bg-white p-5 shadow-sm">
@@ -324,7 +326,7 @@ export default function AdminLeadsPage() {
             <div className="p-12 text-center text-sm text-red-600">
               <p>{error}</p>
               <button
-                onClick={() => verifyAndFetchLeads(passcode)}
+                onClick={() => void loadLeads()}
                 className="mt-3 inline-flex items-center gap-1.5 text-xs font-bold underline"
               >
                 Try Again
@@ -355,7 +357,7 @@ export default function AdminLeadsPage() {
                     <tr key={lead.id} className="transition-colors hover:bg-surface-light/60">
                       <td className="whitespace-nowrap px-6 py-4">
                         <div className="font-semibold text-navy">{lead.name}</div>
-                        <div className="text-[0.72rem] text-navy/50">ID: {lead.id.slice(0, 14)}</div>
+                        <div className="text-[0.72rem] text-navy/50">ID: {lead.id.replace('lead.', '').slice(0, 8)}</div>
                       </td>
                       <td className="px-6 py-4">
                         <div className="flex flex-col gap-1">
@@ -401,7 +403,7 @@ export default function AdminLeadsPage() {
                       </td>
                       <td className="whitespace-nowrap px-6 py-4 text-right">
                         <a
-                          href={`mailto:${lead.email}?subject=Core Communications Follow Up - ${encodeURIComponent(lead.blogTitle || 'Blog Insights')}`}
+                          href={`mailto:${lead.email}?subject=${encodeURIComponent(`Core Communications Follow Up - ${lead.blogTitle || 'Blog Insights'}`)}`}
                           className="inline-flex items-center gap-1 border border-navy/15 bg-white px-3 py-1.5 text-[0.68rem] font-bold uppercase tracking-wider text-navy transition-colors hover:bg-navy hover:text-white"
                         >
                           <Mail className="h-3 w-3" />
@@ -416,6 +418,6 @@ export default function AdminLeadsPage() {
           )}
         </div>
       </Container>
-    </main>
+    </div>
   );
 }

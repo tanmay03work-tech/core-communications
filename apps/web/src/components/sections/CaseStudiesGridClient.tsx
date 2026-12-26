@@ -44,10 +44,10 @@ export default function CaseStudiesGridClient({caseStudies}: CaseStudiesGridClie
                   opacity: 1,
                   y: 0,
                   filter: 'blur(0px)',
-                  transition: prefersReducedMotion ? {duration: 0} : {duration: 0.65, ease: [0.22, 1, 0.36, 1]},
+                  transition: prefersReducedMotion ? {duration: 0} : {duration: 0.65, ease: [0.22, 1, 0.36, 1] as const},
                 },
               }}
-              whileHover={prefersReducedMotion ? undefined : {y: -5, transition: {duration: 0.3, ease: [0.22, 1, 0.36, 1]}}}
+              whileHover={prefersReducedMotion ? undefined : {y: -5, transition: {duration: 0.3, ease: [0.22, 1, 0.36, 1] as const}}}
               onHoverStart={() => {
                 void statsControls.start('visible');
               }}
@@ -55,7 +55,7 @@ export default function CaseStudiesGridClient({caseStudies}: CaseStudiesGridClie
             >
               <Link
                 href={slug ? `/work/${slug}` : '/work'}
-                className="card-work group flex h-full flex-col justify-between border border-navy/8 bg-white p-[var(--card-pad)] text-left no-underline"
+                className="card-work glow-card depth-light group flex h-full flex-col justify-between border border-navy/8 bg-white p-[var(--card-pad)] text-left no-underline"
               >
                 <div>
                   {/* Top: tag + arrow */}
@@ -88,7 +88,7 @@ export default function CaseStudiesGridClient({caseStudies}: CaseStudiesGridClie
                           visible: {
                             opacity: 1,
                             y: 0,
-                            transition: prefersReducedMotion ? {duration: 0} : {duration: 0.3, delay: index * 0.08, ease: [0.22, 1, 0.36, 1]},
+                            transition: prefersReducedMotion ? {duration: 0} : {duration: 0.3, delay: index * 0.08, ease: [0.22, 1, 0.36, 1] as const},
                           },
                         }}
                       >

@@ -58,8 +58,8 @@ export default function ScrollReveal({
     prefersReducedMotion
       ? {duration: 0}
       : direction === 'scale'
-        ? {duration: 0.4, ease: [0.22, 1, 0.36, 1], delay}
-        : {duration: 0.48, ease: [0.22, 1, 0.36, 1], delay};
+        ? {duration: 0.4, ease: [0.22, 1, 0.36, 1] as const, delay}
+        : {duration: 0.48, ease: [0.22, 1, 0.36, 1] as const, delay};
 
   return (
     <LazyMotion features={domAnimation}>

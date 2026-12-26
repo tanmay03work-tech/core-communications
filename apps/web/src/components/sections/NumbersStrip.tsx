@@ -28,7 +28,7 @@ function StatItem({
       transition={
         prefersReducedMotion
           ? { duration: 0 }
-          : { duration: 0.65, delay: index * 0.1, ease: [0.22, 1, 0.36, 1] }
+          : { duration: 0.65, delay: index * 0.1, ease: [0.22, 1, 0.36, 1] as const }
       }
       className="group flex flex-col border-l border-white/10 pl-6 first:border-none first:pl-0"
     >

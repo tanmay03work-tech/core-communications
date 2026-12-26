@@ -1,36 +1,40 @@
 'use client';
 
+import Link from 'next/link';
 import { ReactNode, useEffect, useState } from 'react';
 import { Lock, CheckCircle2, ArrowRight, ShieldCheck, Mail, User, Phone, Sparkles } from 'lucide-react';
-import PortableTextContent from '@/components/sections/PortableTextContent';
-import type { PortableTextNode } from '@/types';
+import { useTurnstile } from '@/hooks/useTurnstile';
+import { cn } from '@/lib/utils';
+
+const UNLOCKED_KEY = 'core_blog_unlocked';
 
 type BlogLeadGateProps = {
   blogTitle: string;
   blogSlug: string;
-  bodyContent?: PortableTextNode[];
+  /** Opening paragraphs that everyone can read. */
+  preview?: ReactNode;
+  /** The rest of the article. It is always in the page, but hidden until unlocked. */
+  content?: ReactNode;
   children?: ReactNode;
 };
 
-export default function BlogLeadGate({ blogTitle, blogSlug, bodyContent, children }: BlogLeadGateProps) {
-  const [isUnlocked, setIsUnlocked] = useState<boolean | null>(null);
+export default function BlogLeadGate({ blogTitle, blogSlug, preview, content, children }: BlogLeadGateProps) {
+  const { containerRef, prepare, getToken } = useTurnstile();
+  const [isUnlocked, setIsUnlocked] = useState(false);
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
-  const [successMsg, setSuccessMsg] = useState(false);
+  const [isSuccess, setIsSuccess] = useState(false);
 
   useEffect(() => {
     try {
-      const unlocked = localStorage.getItem('core_blog_unlocked');
-      if (unlocked === 'true') {
-        setIsUnlocked(true);
-      } else {
-        setIsUnlocked(false);
-      }
+      if (localStorage.getItem(UNLOCKED_KEY) === 'true') setIsUnlocked(true);
+      // Contact details used to be kept here; nothing reads them.
+      localStorage.removeItem('core_lead_user');
     } catch {
-      setIsUnlocked(false);
+      // Storage is blocked, so the form is simply shown again.
     }
   }, []);
 
@@ -56,6 +60,7 @@ export default function BlogLeadGate({ blogTitle, blogSlug, bodyContent, childre
     setSubmitting(true);
 
     try {
+      const turnstileToken = await getToken();
       const res = await fetch('/api/blog-lead', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -65,6 +70,7 @@ export default function BlogLeadGate({ blogTitle, blogSlug, bodyContent, childre
           phone: phone.trim(),
           blogTitle,
           blogSlug,
+          turnstileToken,
         }),
       });
 
@@ -74,13 +80,12 @@ export default function BlogLeadGate({ blogTitle, blogSlug, bodyContent, childre
       }
 
       try {
-        localStorage.setItem('core_blog_unlocked', 'true');
-        localStorage.setItem('core_lead_user', JSON.stringify({ name, email, phone }));
+        localStorage.setItem(UNLOCKED_KEY, 'true');
       } catch {
         // Fallback if localStorage is disabled
       }
 
-      setSuccessMsg(true);
+      setIsSuccess(true);
       setTimeout(() => {
         setIsUnlocked(true);
       }, 700);
@@ -92,44 +97,19 @@ export default function BlogLeadGate({ blogTitle, blogSlug, bodyContent, childre
     }
   };
 
-  // Prevent flicker during client hydration
-  if (isUnlocked === null) {
-    return (
-      <div className="animate-pulse space-y-4 py-8">
-        <div className="h-6 w-3/4 rounded bg-navy/10" />
-        <div className="h-4 w-full rounded bg-navy/10" />
-        <div className="h-4 w-5/6 rounded bg-navy/10" />
-      </div>
-    );
-  }
-
-  const safeBodyContent = Array.isArray(bodyContent) ? bodyContent : [];
-
-  if (isUnlocked) {
-    return (
-      <>
-        {safeBodyContent.length > 0 ? (
-          <div className="border border-navy/10 bg-white p-5 md:p-8">
-            <PortableTextContent value={safeBodyContent} className="text-navy" />
-          </div>
-        ) : null}
-        {children}
-      </>
-    );
-  }
-
-  // Render Gated State: Preview text + Blur + Lead Capture Form
-  const previewBlocks = safeBodyContent.slice(0, 2);
-
   return (
-    <div className="relative">
-      {/* Article Preview Section */}
-      {previewBlocks.length > 0 ? (
-        <div className="border border-b-0 border-navy/10 bg-white p-5 md:p-8">
-          <PortableTextContent value={previewBlocks} className="text-navy" />
+    <>
+      {preview || content ? (
+        <div className={cn('border border-navy/10 bg-white p-5 md:p-8', !isUnlocked && 'border-b-0')}>
+          {preview}
+          <div className={cn('gated-content mt-6', !isUnlocked && 'hidden')}>{content}</div>
         </div>
       ) : null}
 
+      <div className={cn('gated-content', !isUnlocked && 'hidden')}>{children}</div>
+
+      {isUnlocked ? null : (
+        <div className="relative">
       {/* Blurred Fade-out Effect */}
       <div className="relative z-10 -mt-12 bg-gradient-to-b from-white/60 via-white/95 to-white pb-6 pt-16 text-center">
         <div className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/10 px-4 py-1.5 text-xs font-semibold uppercase tracking-widest text-primary">
@@ -144,24 +124,24 @@ export default function BlogLeadGate({ blogTitle, blogSlug, bodyContent, childre
           <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-navy text-accent">
             <Sparkles className="h-6 w-6" />
           </div>
-          <h3 className="font-heading text-2xl font-semibold tracking-tight text-navy sm:text-3xl">
+          <h2 className="font-heading text-2xl font-semibold tracking-tight text-navy sm:text-3xl">
             Unlock Full Article & Download Guides
-          </h3>
+          </h2>
           <p className="mt-3 font-sans text-sm leading-relaxed text-navy/70">
             Please enter your contact details below to get instant access to full insights, market reports, and downloadable resources.
           </p>
         </div>
 
-        {successMsg ? (
+        {isSuccess ? (
           <div className="mx-auto mt-6 max-w-md rounded-lg border border-accent/30 bg-accent/10 p-6 text-center text-navy">
             <CheckCircle2 className="mx-auto mb-2 h-8 w-8 text-accent" />
-            <h4 className="font-heading text-lg font-bold">Access Granted!</h4>
+            <h3 className="font-heading text-lg font-bold">Access Granted!</h3>
             <p className="mt-1 text-xs text-navy/80">Unlocking article and resources...</p>
           </div>
         ) : (
-          <form onSubmit={handleSubmit} className="mx-auto mt-8 max-w-md space-y-4">
+          <form onSubmit={handleSubmit} onFocus={prepare} className="mx-auto mt-8 max-w-md space-y-4">
             {errorMsg ? (
-              <div className="rounded border border-red-200 bg-red-50 p-3 text-xs font-medium text-red-600">
+              <div role="alert" className="rounded border border-red-200 bg-red-50 p-3 text-xs font-medium text-red-600">
                 {errorMsg}
               </div>
             ) : null}
@@ -174,6 +154,7 @@ export default function BlogLeadGate({ blogTitle, blogSlug, bodyContent, childre
                 <User className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-navy/40" />
                 <input
                   id="gate-name"
+                  autoComplete="name"
                   type="text"
                   required
                   placeholder="e.g. Sarah Jenkins"
@@ -192,6 +173,7 @@ export default function BlogLeadGate({ blogTitle, blogSlug, bodyContent, childre
                 <Mail className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-navy/40" />
                 <input
                   id="gate-email"
+                  autoComplete="email"
                   type="email"
                   required
                   placeholder="name@company.com"
@@ -210,6 +192,7 @@ export default function BlogLeadGate({ blogTitle, blogSlug, bodyContent, childre
                 <Phone className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-navy/40" />
                 <input
                   id="gate-phone"
+                  autoComplete="tel"
                   type="tel"
                   required
                   placeholder="+61 400 000 000"
@@ -219,6 +202,8 @@ export default function BlogLeadGate({ blogTitle, blogSlug, bodyContent, childre
                 />
               </div>
             </div>
+
+            <div ref={containerRef} />
 
             <button
               type="submit"
@@ -231,11 +216,15 @@ export default function BlogLeadGate({ blogTitle, blogSlug, bodyContent, childre
 
             <div className="flex items-center justify-center gap-1.5 pt-2 text-[0.7rem] text-navy/50">
               <ShieldCheck className="h-3.5 w-3.5 text-primary" />
-              <span>We respect your privacy. No spam.</span>
+              <span>
+                We respect your privacy. No spam. <Link href="/privacy" className="underline">Privacy policy</Link>
+              </span>
             </div>
           </form>
         )}
       </div>
-    </div>
+        </div>
+      )}
+    </>
   );
 }

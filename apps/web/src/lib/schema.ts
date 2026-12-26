@@ -17,17 +17,17 @@ export const SERVICE_INTEREST_OPTIONS = [
 ] as const;
 
 export const contactFormSchema = z.object({
-  name: z.string().trim().min(2, 'Name must be at least 2 characters.'),
-  email: z.string().trim().email('A valid email is required.'),
+  name: z.string().trim().min(2, 'Name must be at least 2 characters.').max(120),
+  email: z.string().trim().email('A valid email is required.').max(254),
   services: z.array(z.enum(SERVICE_INTEREST_OPTIONS)).optional().default([]),
-  message: z.string().trim().optional().default(''),
+  message: z.string().trim().max(5000, 'Please keep the message under 5,000 characters.').optional().default(''),
 });
 
 export type ContactFormInput = z.input<typeof contactFormSchema>;
 export type ContactFormData = z.output<typeof contactFormSchema>;
 
 export const contactSubmissionSchema = contactFormSchema.extend({
-  turnstileToken: z.string().trim().optional().default(''),
+  turnstileToken: z.string().trim().max(4096).optional().default(''),
 });
 
 export type ContactSubmissionInput = z.input<typeof contactSubmissionSchema>;
@@ -45,11 +45,3 @@ export type ContactApiErrorResponse = {
 };
 
 export type ContactApiResponse = ContactApiSuccessResponse | ContactApiErrorResponse;
-
-export function validateContactFormInput(input: unknown) {
-  return contactFormSchema.safeParse(input);
-}
-
-export function validateContactSubmission(input: unknown) {
-  return contactSubmissionSchema.safeParse(input);
-}

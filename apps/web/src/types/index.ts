@@ -289,6 +289,7 @@ export type RelatedLink = {
 };
 
 export type BlogPost = {
+  _updatedAt?: string;
   _id?: string;
   _type: 'blogPost';
   title: string;

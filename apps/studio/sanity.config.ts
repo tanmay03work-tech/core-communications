@@ -1,6 +1,6 @@
 import {defineConfig} from 'sanity';
 import type {Config} from 'sanity';
-import {deskTool} from 'sanity/desk';
+import {structureTool} from 'sanity/structure';
 import {schemaTypes} from './schemas';
 
 const filteredDocumentTypes = ['clientLogo'];
@@ -11,7 +11,7 @@ const config: Config = defineConfig({
   projectId: process.env.SANITY_STUDIO_PROJECT_ID || 'vnioiwzw',
   dataset: process.env.SANITY_STUDIO_DATASET || 'production',
   plugins: [
-    deskTool({
+    structureTool({
       structure: (S) =>
         S.list()
           .title('Content')

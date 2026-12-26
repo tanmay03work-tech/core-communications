@@ -1,5 +1,3 @@
-'use client';
-
 import Image from 'next/image';
 
 type AnimatedLogoMarkProps = {
@@ -25,12 +23,12 @@ export default function AnimatedLogoMark({
       }}
     >
       <Image
-        src="/core_logo_final.svg"
+        src="/brand/logo-mark.webp"
         alt=""
         fill
         sizes={`${size}px`}
         className={light ? 'object-contain brightness-0 invert' : 'object-contain'}
-        priority={true}
+        loading="eager"
       />
     </span>
   );

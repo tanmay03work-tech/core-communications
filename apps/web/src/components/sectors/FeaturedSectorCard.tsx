@@ -24,7 +24,7 @@ export default function FeaturedSectorCard({
       className="h-full"
       motionProps={{
         whileHover: {scale: 1.05, y: -10},
-        transition: {duration: 0.3, ease: [0.22, 1, 0.36, 1]},
+        transition: {duration: 0.3, ease: [0.22, 1, 0.36, 1] as const},
       }}
     >
       <article className="group relative h-full overflow-hidden border-2 border-accent bg-[linear-gradient(135deg,rgba(0,184,150,0.14),rgba(30,47,68,0.2))] p-8">

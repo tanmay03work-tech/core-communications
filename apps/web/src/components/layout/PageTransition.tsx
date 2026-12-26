@@ -7,12 +7,12 @@ import { useReducedMotionSafe } from '@/hooks/useReducedMotionSafe';
 
 const contentTransition = {
   duration: 0.28,
-  ease: [0.22, 1, 0.36, 1],
+  ease: [0.22, 1, 0.36, 1] as const,
 } as const;
 
 const exitTransition = {
   duration: 0.18,
-  ease: [0.4, 0, 1, 1],
+  ease: [0.4, 0, 1, 1] as const,
 } as const;
 
 export default function PageTransition({ children }: { children: ReactNode }) {
@@ -33,7 +33,7 @@ export default function PageTransition({ children }: { children: ReactNode }) {
               : { opacity: 0, y: -8, transition: exitTransition }
           }
           transition={shouldReduceMotion ? { duration: 0.12 } : contentTransition}
-          className="relative will-change-[opacity,transform]"
+          className="relative"
         >
           {!shouldReduceMotion ? (
             <m.span
@@ -42,7 +42,7 @@ export default function PageTransition({ children }: { children: ReactNode }) {
               initial={{ opacity: 0, scaleX: 0.2 }}
               animate={{ opacity: [0, 1, 0], scaleX: [0.2, 1, 0.9] }}
               exit={{ opacity: 0 }}
-              transition={{ duration: 0.46, ease: [0.22, 1, 0.36, 1] }}
+              transition={{ duration: 0.46, ease: [0.22, 1, 0.36, 1] as const }}
             />
           ) : null}
           {children}

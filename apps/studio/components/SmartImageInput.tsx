@@ -1,4 +1,4 @@
-import React, { useState, useCallback } from 'react';
+import React, { useCallback, useRef, useState } from 'react';
 import { ObjectInputProps, set, unset, useClient } from 'sanity';
 import { Card, Stack, Text, Button, Flex, Box, Badge, Spinner } from '@sanity/ui';
 import { compressImageFile, CompressionResult } from '../utils/imageCompressor';
@@ -7,6 +7,7 @@ export function SmartImageInput(props: ObjectInputProps) {
   const client = useClient({ apiVersion: '2023-01-01' });
   const { onChange, value, renderDefault } = props;
 
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const [isUploading, setIsUploading] = useState(false);
   const [uploadStatus, setUploadStatus] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -88,13 +89,13 @@ export function SmartImageInput(props: ObjectInputProps) {
   );
 
   return (
-    <Stack space={3}>
+    <Stack gap={3}>
       {/* Render Sanity Default Image Input (Dropzone, Crop, Hotspot) */}
       {renderDefault(props)}
 
       {/* Smart Infographic & High-Res Upload Toolbar */}
       <Card padding={3} radius={2} shadow={1} tone="transparent">
-        <Stack space={3}>
+        <Stack gap={3}>
           <Flex align="center" justify="space-between">
             <Flex align="center" gap={2}>
               <Text weight="semibold" size={1}>⚡ High-Res Infographic Auto-Optimizer</Text>
@@ -108,21 +109,21 @@ export function SmartImageInput(props: ObjectInputProps) {
 
           <Flex gap={2} wrap="wrap" align="center">
             <Button
-              as="label"
               mode="default"
               tone="primary"
               text={isUploading ? 'Optimizing...' : 'Upload High-Res Infographic'}
               disabled={isUploading}
               fontSize={1}
-            >
-              <input
-                type="file"
-                accept="image/*"
-                onChange={onFileSelect}
-                style={{ display: 'none' }}
-                disabled={isUploading}
-              />
-            </Button>
+              onClick={() => fileInputRef.current?.click()}
+            />
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="image/*"
+              onChange={onFileSelect}
+              hidden
+              disabled={isUploading}
+            />
 
             {isUploading && (
               <Flex align="center" gap={2}>
@@ -142,14 +143,14 @@ export function SmartImageInput(props: ObjectInputProps) {
           {/* Fallback Error Handling Banner */}
           {errorMessage && (
             <Card padding={3} tone="critical" radius={2}>
-              <Stack space={2}>
+              <Stack gap={2}>
                 <Text size={1} weight="bold">⚠️ Upload Error Notice</Text>
                 <Text size={1}>{errorMessage}</Text>
 
                 {lastAttemptedFile && (
                   <Flex gap={2} marginTop={1}>
                     <Button
-                      size={1}
+                      fontSize={1}
                       tone="caution"
                       text="⚡ Compress & Retry Upload (High Quality WebP)"
                       onClick={() => handleFileUpload(lastAttemptedFile, true)}

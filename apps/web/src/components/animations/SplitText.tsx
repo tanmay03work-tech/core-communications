@@ -67,7 +67,7 @@ export default function SplitText({
                 transition={{
                   duration: prefersReducedMotion ? 0 : 0.65,
                   delay: delay / 1000 + (index * stagger) / 1000,
-                  ease: [0.22, 1, 0.36, 1],
+                  ease: [0.22, 1, 0.36, 1] as const,
                 }}
               >
                 {unit}

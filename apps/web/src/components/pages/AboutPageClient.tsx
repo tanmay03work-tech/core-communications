@@ -24,7 +24,7 @@ const fadeUpChild = {
     opacity: 1,
     y: 0,
     filter: 'blur(0px)',
-    transition: {duration: 0.65, ease: [0.16, 1, 0.3, 1]},
+    transition: {duration: 0.65, ease: [0.16, 1, 0.3, 1] as const},
   },
 };
 
@@ -33,7 +33,7 @@ export default function AboutPageClient() {
 
   return (
     <LazyMotion features={domAnimation}>
-      <main className="bg-surface text-navy">
+      <div className="bg-surface text-navy">
         {/* Page Hero: Full dark navy hero banner (min-h-[40vh]) */}
         <section className="relative min-h-[45vh] flex items-center justify-center overflow-hidden bg-ink text-white py-20">
           {/* Futuristic mesh-like grid overlay */}
@@ -207,7 +207,7 @@ export default function AboutPageClient() {
           </div>
           <TeamSection />
         </section>
-      </main>
+      </div>
     </LazyMotion>
   );
 }

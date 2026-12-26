@@ -3,6 +3,11 @@
 import { useEffect, useState } from 'react';
 import { m, useMotionValue, useSpring } from 'framer-motion';
 
+/** Motion replaces the CSS transform, so the centring is added to the one it generates. */
+function centerOnPointer(_: unknown, generated: string) {
+  return `${generated} translate(-50%, -50%)`;
+}
+
 export default function CustomCursor() {
   const [isVisible, setIsVisible] = useState(false);
   const [isHovering, setIsHovering] = useState(false);
@@ -15,6 +20,11 @@ export default function CustomCursor() {
   const springConfig = { stiffness: 500, damping: 28 };
   const ringX = useSpring(cursorX, springConfig);
   const ringY = useSpring(cursorY, springConfig);
+
+  useEffect(() => {
+    document.documentElement.classList.add('has-custom-cursor');
+    return () => document.documentElement.classList.remove('has-custom-cursor');
+  }, []);
 
   useEffect(() => {
     const coarsePointer = window.matchMedia('(pointer: coarse)').matches;
@@ -102,7 +112,8 @@ export default function CustomCursor() {
     <>
       {/* Dot */}
       <m.div
-        className="custom-cursor pointer-events-none fixed top-0 left-0 z-[220] -translate-x-1/2 -translate-y-1/2 rounded-full"
+        className="custom-cursor pointer-events-none fixed top-0 left-0 z-[220] rounded-full"
+        transformTemplate={centerOnPointer}
         style={{
           x: cursorX,
           y: cursorY,
@@ -120,7 +131,8 @@ export default function CustomCursor() {
       />
       {/* Ring */}
       <m.div
-        className="custom-cursor pointer-events-none fixed top-0 left-0 z-[219] -translate-x-1/2 -translate-y-1/2 rounded-full border-[1.5px] opacity-50"
+        className="custom-cursor pointer-events-none fixed top-0 left-0 z-[219] rounded-full border-[1.5px] opacity-50"
+        transformTemplate={centerOnPointer}
         style={{
           x: ringX,
           y: ringY,

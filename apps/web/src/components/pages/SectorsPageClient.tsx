@@ -22,7 +22,7 @@ export default function SectorsPageClient() {
   const prefersReducedMotion = useReducedMotionSafe();
 
   return (
-    <main>
+    <div>
       {/* ─── Page Hero ───────────────────────────────────── */}
       <section className="page-hero">
         <div className="page-hero-grid" aria-hidden="true" />
@@ -33,7 +33,7 @@ export default function SectorsPageClient() {
               className="section-tag mb-6"
               initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+              transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] as const }}
             >
               Sectors
             </m.div>
@@ -42,7 +42,7 @@ export default function SectorsPageClient() {
               style={{ fontSize: 'var(--step-h1)' }}
               initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 28 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.75, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
+              transition={{ duration: 0.75, delay: 0.1, ease: [0.22, 1, 0.36, 1] as const }}
             >
               Sector expertise shaped for complex B2B markets.
             </m.h1>
@@ -50,7 +50,7 @@ export default function SectorsPageClient() {
               className="mt-6 max-w-xl font-sans text-[1rem] font-normal leading-relaxed text-white/74"
               initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 18 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.7, delay: 0.22, ease: [0.22, 1, 0.36, 1] }}
+              transition={{ duration: 0.7, delay: 0.22, ease: [0.22, 1, 0.36, 1] as const }}
             >
               Deep sector understanding and mandate experience across technology-led industries, emerging categories, and high-stakes communications programs.
             </m.p>
@@ -168,6 +168,6 @@ export default function SectorsPageClient() {
           </div>
         </Container>
       </section>
-    </main>
+    </div>
   );
 }

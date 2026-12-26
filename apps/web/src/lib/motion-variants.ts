@@ -7,7 +7,7 @@ import type { Variants, Transition } from 'framer-motion';
 // Smooth cubic-bezier easing for luxury float effect
 const smooth: Transition = {
   duration: 0.9,
-  ease: [0.16, 1, 0.3, 1],
+  ease: [0.16, 1, 0.3, 1] as const,
 };
 
 const spring: Transition = {
@@ -91,7 +91,7 @@ export const lineReveal: Variants = {
     y: '0%',
     transition: {
       duration: 0.8,
-      ease: [0.22, 1, 0.36, 1],
+      ease: [0.22, 1, 0.36, 1] as const,
     },
   },
 };
@@ -113,14 +113,14 @@ export const pageStripe: Variants = {
     scaleX: 1,
     transition: {
       duration: 0.5,
-      ease: [0.22, 1, 0.36, 1],
+      ease: [0.22, 1, 0.36, 1] as const,
     },
   },
   exit: {
     scaleX: 0,
     transition: {
       duration: 0.4,
-      ease: [0.22, 1, 0.36, 1],
+      ease: [0.22, 1, 0.36, 1] as const,
     },
   },
 };
@@ -145,12 +145,12 @@ export const morphWord: Variants = {
   enter: {
     y: 0,
     opacity: 1,
-    transition: { duration: 0.4, ease: [0.22, 1, 0.36, 1] },
+    transition: { duration: 0.4, ease: [0.22, 1, 0.36, 1] as const },
   },
   exit: {
     y: -20,
     opacity: 0,
-    transition: { duration: 0.3, ease: [0.22, 1, 0.36, 1] },
+    transition: { duration: 0.3, ease: [0.22, 1, 0.36, 1] as const },
   },
 };
 
@@ -162,7 +162,7 @@ export const charReveal: Variants = {
     opacity: 1,
     transition: {
       duration: 0.5,
-      ease: [0.22, 1, 0.36, 1],
+      ease: [0.22, 1, 0.36, 1] as const,
     },
   },
 };
@@ -207,7 +207,7 @@ export const navbarItemVariants: Variants = {
     opacity: 1,
     transition: {
       duration: 0.24,
-      ease: [0.16, 1, 0.3, 1],
+      ease: [0.16, 1, 0.3, 1] as const,
     },
   },
 };
@@ -222,7 +222,7 @@ export const mobileMenuVariants: Variants = {
     clipPath: 'inset(0 0 0% 0 round 0rem)',
     transition: {
       duration: 0.5,
-      ease: [0.16, 1, 0.3, 1],
+      ease: [0.16, 1, 0.3, 1] as const,
       when: 'beforeChildren',
       staggerChildren: 0.07,
       delayChildren: 0.08,
@@ -233,7 +233,7 @@ export const mobileMenuVariants: Variants = {
     clipPath: 'inset(0 0 100% 0 round 2rem)',
     transition: {
       duration: 0.28,
-      ease: [0.7, 0, 0.84, 0],
+      ease: [0.7, 0, 0.84, 0] as const,
       when: 'afterChildren',
       staggerChildren: 0.04,
       staggerDirection: -1,
@@ -248,7 +248,7 @@ export const mobileMenuItemVariants: Variants = {
     y: 0,
     transition: {
       duration: 0.42,
-      ease: [0.16, 1, 0.3, 1],
+      ease: [0.16, 1, 0.3, 1] as const,
     },
   },
   exit: {

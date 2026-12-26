@@ -54,7 +54,7 @@ export default function CounterAnimation({
   const resolvedTarget = target ?? parsedValue.target;
   const resolvedSuffix = suffix ?? parsedValue.suffix;
   const [displayValue, setDisplayValue] = useState(() =>
-    Number.isFinite(resolvedTarget) ? 0 : value ?? '',
+    Number.isFinite(resolvedTarget) ? resolvedTarget : value ?? '',
   );
 
   useEffect(() => {
@@ -105,7 +105,7 @@ export default function CounterAnimation({
         transition={
           prefersReducedMotion
             ? {duration: 0}
-            : {duration: 0.4, ease: [0.22, 1, 0.36, 1]}
+            : {duration: 0.4, ease: [0.22, 1, 0.36, 1] as const}
         }
       >
         <span>{renderedValue}</span>

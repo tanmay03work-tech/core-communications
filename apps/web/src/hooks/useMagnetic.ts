@@ -4,7 +4,7 @@ import { useRef, type MouseEvent as ReactMouseEvent, type RefObject } from 'reac
 import { useMotionValue, useSpring } from 'framer-motion';
 
 type MagneticHandlers<T extends HTMLElement> = {
-  ref: RefObject<T>;
+  ref: RefObject<T | null>;
   style: {
     x: ReturnType<typeof useSpring>;
     y: ReturnType<typeof useSpring>;

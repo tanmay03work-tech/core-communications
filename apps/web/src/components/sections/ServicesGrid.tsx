@@ -3,81 +3,8 @@
 import {LazyMotion, domAnimation, m} from 'framer-motion';
 import {useReducedMotionSafe} from '@/hooks/useReducedMotionSafe';
 import SectionLabel from '@/components/ui/SectionLabel';
+import Link from 'next/link';
 import {SERVICES} from '@/lib/constants';
-
-const SERVICES_DATA = [
-  {
-    number: '01',
-    category: 'Strategy & Reputation',
-    icon: '\u{1F4E1}',
-    items: [
-      'Communication Strategy',
-      'Project & Retainer Campaigns',
-      'Media Releases',
-      'Stakeholder Profiling',
-      'Targeted B2B Media Outreach',
-      'Branded Content',
-      'Media Tracking & Analysis',
-      'Media Partnerships',
-      'Event Sponsorships',
-      'Media Training',
-    ],
-  },
-  {
-    number: '02',
-    category: 'Media & Influence',
-    icon: '\u{1F3AF}',
-    items: [
-      'Media Relations',
-      'Journalist Engagement',
-      'Executive Profiling',
-      'Thought Leadership',
-      'Industry Influence',
-      'Earned Media Programs',
-    ],
-  },
-  {
-    number: '03',
-    category: 'Content & Creative',
-    icon: '\u{270D}\u{FE0F}',
-    items: [
-      'Press Releases',
-      'Leadership Articles',
-      'Blogs & Newsletters',
-      'Whitepapers',
-      'Website Content',
-      'Research Papers',
-      'Case Studies',
-      'Social Content',
-      'Video Content',
-    ],
-  },
-  {
-    number: '04',
-    category: 'Digital Visibility',
-    icon: '\u{1F50D}',
-    items: [
-      'Paid Social Strategy',
-      'Earned Social Strategy',
-      'Talent Curation',
-      'Speaker Curation',
-      'Social Visibility',
-      'Search Visibility',
-    ],
-  },
-  {
-    number: '05',
-    category: 'Web & Digital Experiences',
-    icon: '\u{1F4BB}',
-    items: [
-      'Website Development',
-      'Landing Pages',
-      'Digital Experiences',
-      'Conversion Journeys',
-      'UX Optimisation',
-    ],
-  },
-] as const;
 
 const containerVariants = {
   hidden: {},
@@ -104,6 +31,7 @@ export default function ServicesGrid() {
               'linear-gradient(rgba(0,184,150,0.06) 1px, transparent 1px), linear-gradient(90deg, rgba(0,184,150,0.06) 1px, transparent 1px)',
           }}
         />
+        <div aria-hidden="true" className="aurora" />
 
         <div className="relative z-10 mx-auto max-w-7xl px-5 md:px-8 lg:px-16 xl:px-24">
           {/* Section header - 2-column: heading left, subtitle + link right */}
@@ -129,17 +57,17 @@ export default function ServicesGrid() {
             whileInView="visible"
             viewport={{once: true, margin: '-60px'}}
           >
-            {SERVICES_DATA.map((service, index) => (
+            {SERVICES.items.map((service, index) => (
               <m.div
-                key={service.number}
-                className="relative flex cursor-default flex-col gap-3 overflow-hidden border border-white/8 bg-white/3 p-5 sm:p-6 lg:col-span-2 [&:nth-child(4)]:lg:col-span-3 [&:nth-child(5)]:lg:col-span-3"
+                key={service.slug}
+                className="glow-card depth-dark group relative flex flex-col gap-3 overflow-hidden border border-white/8 bg-white/3 p-5 sm:p-6 lg:col-span-2 [&:nth-child(4)]:lg:col-span-3 [&:nth-child(5)]:lg:col-span-3"
                 initial={prefersReducedMotion ? {opacity: 1, y: 0} : {opacity: 0, y: 24}}
                 whileInView={{opacity: 1, y: 0}}
                 viewport={{once: true, margin: '-60px'}}
                 transition={{
                   duration: prefersReducedMotion ? 0 : 0.6,
                   delay: prefersReducedMotion ? 0 : index * 0.07,
-                  ease: [0.22, 1, 0.36, 1],
+                  ease: [0.22, 1, 0.36, 1] as const,
                 }}
                 whileHover={{
                   borderColor: 'rgba(0,184,150,0.3)',
@@ -148,21 +76,26 @@ export default function ServicesGrid() {
                 }}
               >
                 {/* Ghost number - background */}
-                <span className="absolute right-4 top-3 hidden select-none font-heading text-[3.5rem] font-bold leading-none text-white/5 sm:block">
-                  {service.number}
+                <span className="ghost-number absolute right-4 top-3 hidden select-none font-heading text-[3.5rem] font-bold leading-none text-white/5 sm:block">
+                  {service.num}
                 </span>
 
                 {/* Icon + Title row */}
-                <div className="relative z-10 flex items-start gap-3">
+                <div className="flex items-start gap-3">
                   <span className="mt-0.5 text-xl">{service.icon}</span>
                   <h3 className="font-heading text-base font-semibold leading-snug text-white">
-                    {service.category}
+                    <Link
+                      href={`/services/${service.slug}`}
+                      className="text-inherit no-underline after:absolute after:inset-0"
+                    >
+                      {service.title}
+                    </Link>
                   </h3>
                 </div>
 
                 {/* Sub-items list */}
-                <ul className="relative z-10 flex flex-col gap-1">
-                  {service.items.map((item, i) => (
+                <ul className="flex flex-col gap-1">
+                  {service.capabilities.map((item, i) => (
                     <m.li
                       key={item}
                       className="flex items-start gap-2 font-sans text-[0.82rem] leading-relaxed text-white/55"

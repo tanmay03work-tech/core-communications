@@ -49,7 +49,7 @@ export default function SectorsCloudClient({sectors}: SectorsCloudClientProps) {
                 visible: {
                   opacity: 1,
                   scale: isActive && !prefersReducedMotion ? [0.85, 1.02, 1] : 1,
-                  transition: prefersReducedMotion ? {duration: 0} : {duration: 0.35, ease: [0.22, 1, 0.36, 1]},
+                  transition: prefersReducedMotion ? {duration: 0} : {duration: 0.35, ease: [0.22, 1, 0.36, 1] as const},
                 },
               }}
               whileTap={{scale: 0.97}}

@@ -1,31 +1,35 @@
-import { Resend } from 'resend';
-import { SITE } from '@/lib/constants';
-
-const resendApiKey = process.env.RESEND_API_KEY;
+import type {ReactElement} from 'react';
+import {Resend} from 'resend';
+import {SITE} from '@/lib/constants';
 
 export function isResendConfigured() {
-  return Boolean(resendApiKey && process.env.RESEND_FROM_EMAIL);
+  return Boolean(process.env.RESEND_API_KEY && process.env.RESEND_FROM_EMAIL);
 }
 
-export function getResendClient() {
-  if (!resendApiKey) {
-    throw new Error('RESEND_API_KEY is not configured.');
-  }
+type SendEmailInput = {
+  to?: string;
+  replyTo?: string;
+  subject: string;
+  react: ReactElement;
+};
 
-  return new Resend(resendApiKey);
-}
-
-export function getContactEmailConfig() {
+/** Sends to the team inbox unless `to` is given. Throws when Resend rejects the email. */
+export async function sendEmail({to, replyTo, subject, react}: SendEmailInput) {
   const from = process.env.RESEND_FROM_EMAIL;
-  const to = process.env.CONTACT_EMAIL_TO ?? SITE.email;
 
-  if (!from) {
-    throw new Error('Contact email sender is not configured.');
+  if (!process.env.RESEND_API_KEY || !from) {
+    throw new Error('Resend is not configured.');
   }
 
-  return { from, to };
-}
+  const {error} = await new Resend(process.env.RESEND_API_KEY).emails.send({
+    from,
+    to: to ?? (process.env.CONTACT_EMAIL_TO || SITE.email),
+    replyTo,
+    subject: subject.replace(/[\r\n]+/g, ' '),
+    react,
+  });
 
-export function getSiteUrl() {
-  return (process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000').replace(/\/$/, '');
+  if (error) {
+    throw new Error(`Resend rejected the email: ${error.message}`);
+  }
 }

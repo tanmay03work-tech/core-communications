@@ -3,7 +3,7 @@ export const fadeUp = {
   visible: {
     opacity: 1,
     y: 0,
-    transition: { duration: 0.7, ease: [0.22, 1, 0.36, 1] },
+    transition: { duration: 0.7, ease: [0.22, 1, 0.36, 1] as const },
   },
 };
 
@@ -11,7 +11,7 @@ export const fadeIn = {
   hidden: { opacity: 0 },
   visible: {
     opacity: 1,
-    transition: { duration: 0.5, ease: 'easeOut' },
+    transition: { duration: 0.5, ease: 'easeOut' as const },
   },
 };
 
@@ -20,7 +20,7 @@ export const slideReveal = {
   visible: {
     opacity: 1,
     y: 0,
-    transition: { duration: 0.9, ease: [0.22, 1, 0.36, 1] },
+    transition: { duration: 0.9, ease: [0.22, 1, 0.36, 1] as const },
   },
 };
 
@@ -29,7 +29,7 @@ export const slideLeft = {
   visible: {
     opacity: 1,
     x: 0,
-    transition: { duration: 0.7, ease: [0.22, 1, 0.36, 1] },
+    transition: { duration: 0.7, ease: [0.22, 1, 0.36, 1] as const },
   },
 };
 
@@ -38,7 +38,7 @@ export const slideRight = {
   visible: {
     opacity: 1,
     x: 0,
-    transition: { duration: 0.7, ease: [0.22, 1, 0.36, 1] },
+    transition: { duration: 0.7, ease: [0.22, 1, 0.36, 1] as const },
   },
 };
 
@@ -47,7 +47,7 @@ export const scaleIn = {
   visible: {
     opacity: 1,
     scale: 1,
-    transition: { duration: 0.5, ease: [0.22, 1, 0.36, 1] },
+    transition: { duration: 0.5, ease: [0.22, 1, 0.36, 1] as const },
   },
 };
 
@@ -62,11 +62,11 @@ export const pageTransitionVariants = {
   initial: { scaleX: 0, transformOrigin: 'left' },
   animate: {
     scaleX: 1,
-    transition: { duration: 0.5, ease: [0.77, 0, 0.18, 1] },
+    transition: { duration: 0.5, ease: [0.77, 0, 0.18, 1] as const },
   },
   exit: {
     scaleX: 0,
     transformOrigin: 'right',
-    transition: { duration: 0.5, ease: [0.77, 0, 0.18, 1] },
+    transition: { duration: 0.5, ease: [0.77, 0, 0.18, 1] as const },
   },
 };

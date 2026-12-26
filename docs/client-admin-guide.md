@@ -40,14 +40,13 @@ In your web browser, navigate to either of the following URLs:
 ### Step 2: Enter the Security Passcode
 When you open the page, you will be greeted by the **Admin Security Access** lock screen.
 
-1. In the **Security Passcode** input field, enter the default passcode:
-   ```text
-   core2026
-   ```
+1. In the **Security Passcode** input field, enter the passcode your website administrator gave you.
 2. Click the green **"ACCESS LEAD DASHBOARD →"** button.
 
-> 💡 **Customizing Your Security Passcode:**
-> The passcode is controlled by the environment variable `ADMIN_PASSCODE` in your website configuration (`.env.local`). You can update this passcode anytime to any custom password you prefer.
+> **Changing the passcode**
+> The passcode is the `ADMIN_PASSCODE` environment variable in Vercel (Project → Settings → Environment Variables). It must have at least 12 characters, and there is no default: without it the dashboard stays locked. Redeploy after changing it. Changing it also signs everyone out.
+>
+> After 5 wrong attempts, login pauses for 15 minutes. A login lasts 8 hours.
 
 ---
 

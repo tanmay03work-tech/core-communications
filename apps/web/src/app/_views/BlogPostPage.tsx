@@ -7,25 +7,20 @@ import {Container} from '@/components/layout/Container';
 import SectionRenderer from '@/components/sections/SectionRenderer';
 import StructuredData from '@/components/seo/StructuredData';
 import SectionLabel from '@/components/ui/SectionLabel';
-import {buildMetadata, buildOgImageUrl, getAbsoluteUrl, getSiteUrl} from '@/lib/metadata';
-import {getBlogPostBySlug, getBlogPostSlugs} from '@/lib/sanity/content';
+import {buildMetadata, buildOgImageUrl, getAbsoluteUrl, meaningfulText} from '@/lib/metadata';
+import {getBlogPostBySlug, getEntries} from '@/lib/sanity/content';
 import {getSanityImageUrl, SanityImage} from '@/lib/sanity/image';
+import {cleanSlug} from '@/lib/slug';
+import {breadcrumbStructuredData, organizationReference} from '@/lib/structured-data';
+import PortableTextContent from '@/components/sections/PortableTextContent';
 
 type BlogPostPageProps = {
-  params: {slug: string};
+  params: Promise<{slug: string}>;
 };
 
-type BlogPostRouteParams = {slug: string};
-
-function normalizeSlug(slug: string | null | undefined) {
-  if (typeof slug !== 'string') {
-    return null;
-  }
-
-  const trimmedSlug = slug.trim().replace(/^\/+|\/+$/g, '');
-  const seg = trimmedSlug.split('/').pop() || trimmedSlug;
-  return seg.length > 0 ? seg : null;
-}
+/** Matches the element that is hidden until the reader leaves their details. */
+const GATED_SELECTOR = '.gated-content';
+const PREVIEW_BLOCKS = 2;
 
 function formatDate(date?: string) {
   if (!date) return null;
@@ -37,70 +32,33 @@ function formatDate(date?: string) {
   }).format(new Date(date));
 }
 
-async function getSafeBlogPostBySlug(slug: string) {
-  let decoded = slug;
-  try {
-    decoded = decodeURIComponent(slug).trim();
-  } catch (_) {
-    // fallback
-  }
-
-  const cleanSlug = decoded.replace(/^\/+|\/+$/g, '');
-  const seg = cleanSlug.split('/').pop() || cleanSlug;
-
-  try {
-    const post = await getBlogPostBySlug(cleanSlug);
-    if (post) return post;
-    if (seg !== cleanSlug) {
-      return await getBlogPostBySlug(seg);
-    }
-    return null;
-  } catch (error) {
-    console.error(`getBlogPostBySlug error for "${cleanSlug}":`, error);
-    return null;
-  }
-}
-
-export async function generateStaticParams(): Promise<BlogPostRouteParams[]> {
-  try {
-    const slugs = await getBlogPostSlugs();
-
-    return (slugs ?? [])
-      .map((slug) => normalizeSlug(slug))
-      .filter((slug): slug is string => Boolean(slug))
-      .map((slug) => ({slug}));
-  } catch (error) {
-    console.error('generateStaticParams blog error:', error);
-    return [];
-  }
+export async function generateStaticParams() {
+  const entries = await getEntries('blogPost');
+  return entries.map(({slug}) => ({slug}));
 }
 
 export async function generateMetadata({params}: BlogPostPageProps): Promise<Metadata> {
-  const rawSlug = (params?.slug ?? '').replace(/^\/+|\/+$/g, '');
-  const cleanSlug = rawSlug.split('/').pop() || rawSlug;
-  const post = await getSafeBlogPostBySlug(cleanSlug);
-  const pathname = `/blogs/${cleanSlug}`;
+  const slug = cleanSlug((await params).slug);
+  const post = await getBlogPostBySlug(slug);
 
   if (!post) {
-    return buildMetadata({
-      title: 'Blog',
-      description: 'Explore communications insights from Core Communications.',
-      pathname,
-    });
+    return {title: 'Article not found', robots: {index: false}};
   }
 
   return buildMetadata({
-    title: post.seo?.metaTitle ?? post.title,
-    description: post.seo?.metaDescription ?? post.excerpt,
-    pathname,
+    title: meaningfulText(post.seo?.metaTitle) ?? post.title,
+    description: meaningfulText(post.seo?.metaDescription) ?? meaningfulText(post.excerpt) ?? post.title,
+    pathname: `/blogs/${slug}`,
     ogImage: post.seo?.ogImage ?? post.coverImage,
+    ogType: 'article',
+    publishedTime: post.publishedAt,
+    modifiedTime: post._updatedAt,
   });
 }
 
 export default async function BlogPostPage({params}: BlogPostPageProps) {
-  const rawSlug = (params?.slug ?? '').replace(/^\/+|\/+$/g, '');
-  const cleanSlug = rawSlug.split('/').pop() || rawSlug;
-  const post = await getSafeBlogPostBySlug(cleanSlug);
+  const slug = cleanSlug((await params).slug);
+  const post = await getBlogPostBySlug(slug);
 
   if (!post) {
     notFound();
@@ -108,31 +66,42 @@ export default async function BlogPostPage({params}: BlogPostPageProps) {
 
   const date = formatDate(post.publishedAt);
   const image = post.seo?.ogImage ?? post.coverImage;
-  const imageUrl = image ? getSanityImageUrl(image, {width: 1200, height: 630, fit: 'crop', quality: 85}) : buildOgImageUrl({title: post.title, description: post.excerpt, type: 'blog'});
+  const imageUrl = image
+    ? getSanityImageUrl(image, {width: 1200, height: 630, fit: 'crop', quality: 85})
+    : buildOgImageUrl({title: post.title, description: post.excerpt, type: 'blog'});
   const sections = post.sections ?? [];
+  const takeaways = (post.keyTakeaways ?? []).filter((takeaway) => meaningfulText(takeaway));
+
+  const body = post.bodyContent ?? [];
+  const previewBlocks = body.slice(0, PREVIEW_BLOCKS);
+  const gatedBlocks = body.slice(PREVIEW_BLOCKS);
 
   const structuredData = {
     '@context': 'https://schema.org',
     '@type': 'BlogPosting',
     headline: post.title,
     description: post.excerpt,
-    url: getAbsoluteUrl(`/blogs/${cleanSlug}`),
+    url: getAbsoluteUrl(`/blogs/${slug}`),
+    mainEntityOfPage: getAbsoluteUrl(`/blogs/${slug}`),
     image: [imageUrl],
     datePublished: post.publishedAt,
-    author: {
-      '@type': 'Person',
-      name: post.author ?? 'Core Communications',
-    },
-    publisher: {
-      '@type': 'Organization',
-      name: 'Core Communications',
-      url: getSiteUrl(),
-    },
+    dateModified: post._updatedAt ?? post.publishedAt,
+    author: post.author ? {'@type': 'Person', name: post.author, url: post.authorUrl} : organizationReference(),
+    publisher: organizationReference(),
+    // Tells search engines that the hidden part is a sign-up gate and not hidden text.
+    isAccessibleForFree: false,
+    hasPart: {'@type': 'WebPageElement', isAccessibleForFree: false, cssSelector: GATED_SELECTOR},
   };
 
   return (
-    <main className="bg-surface-light text-navy">
+    <div className="bg-surface-light text-navy">
       <StructuredData data={structuredData} />
+      <StructuredData
+        data={breadcrumbStructuredData([
+          {name: 'Blogs', pathname: '/blogs'},
+          {name: post.title, pathname: `/blogs/${slug}`},
+        ])}
+      />
 
       <section className="border-y border-navy/12 bg-white pb-8 pt-32 md:pb-10 md:pt-36">
         <Container className="max-w-7xl">
@@ -175,17 +144,18 @@ export default async function BlogPostPage({params}: BlogPostPageProps) {
                 alt={post.coverImage.alt ?? post.title}
                 width={1440}
                 height={760}
-                sizes="100vw"
+                sizes="(min-width: 1280px) 1216px, 100vw"
+                preload
                 className="h-auto w-full object-cover"
               />
             </div>
           ) : null}
 
-          {post.keyTakeaways?.length ? (
+          {takeaways.length ? (
             <div className="mb-5 border border-navy/10 bg-white p-5">
               <h2 className="mb-3 text-[0.72rem] font-bold uppercase tracking-[0.14em] text-navy">Key Takeaways</h2>
               <ul className="space-y-2.5">
-                {post.keyTakeaways.map((takeaway) => (
+                {takeaways.map((takeaway) => (
                   <li key={takeaway} className="grid grid-cols-[0.35rem_1fr] gap-3 font-sans text-[0.84rem] leading-relaxed text-navy/78">
                     <span className="mt-2 h-1 w-1 rounded-full bg-navy" />
                     <span>{takeaway}</span>
@@ -196,7 +166,12 @@ export default async function BlogPostPage({params}: BlogPostPageProps) {
           ) : null}
 
           {/* Gated Blog Content & Downloadable Guides */}
-          <BlogLeadGate blogTitle={post.title} blogSlug={cleanSlug} bodyContent={post.bodyContent}>
+          <BlogLeadGate
+            blogTitle={post.title}
+            blogSlug={slug}
+            preview={previewBlocks.length ? <PortableTextContent value={previewBlocks} className="text-navy" /> : null}
+            content={gatedBlocks.length ? <PortableTextContent value={gatedBlocks} className="text-navy" /> : null}
+          >
             <DownloadableResources resources={post.downloadableResources} relatedLinks={post.relatedLinks} />
           </BlogLeadGate>
 
@@ -210,6 +185,6 @@ export default async function BlogPostPage({params}: BlogPostPageProps) {
       </section>
 
       <SectionRenderer sections={sections} />
-    </main>
+    </div>
   );
 }

@@ -6,14 +6,13 @@ import CTASection from '@/components/sections/CTASection';
 import ServicesGrid from '@/components/sections/ServicesGrid';
 import SectorsFocusSection from '@/components/sections/SectorsFocusSection';
 import TeamSection from '@/components/sections/TeamSection';
-import type {ClientLogo, SiteSettings} from '@/types';
+import type {ClientLogo} from '@/types';
 
 type HomePageProps = {
-  siteSettings?: SiteSettings | null;
   clientLogos?: ClientLogo[] | null;
 };
 
-export default function HomePage({siteSettings, clientLogos}: HomePageProps) {
+export default function HomePage({clientLogos}: HomePageProps) {
   const tickerClients =
     clientLogos == null || clientLogos.length === 0
       ? undefined
@@ -27,7 +26,7 @@ export default function HomePage({siteSettings, clientLogos}: HomePageProps) {
 
   return (
     <>
-      <HeroSection siteSettings={siteSettings} />
+      <HeroSection />
       <ClientsTicker clients={tickerClients} />
       <div id="about">
         <AboutSection />

@@ -23,7 +23,7 @@ export default function ContactPageClient() {
   const prefersReducedMotion = useReducedMotionSafe();
 
   return (
-    <main>
+    <div>
       {/* ─── Page Hero ───────────────────────────────────── */}
       <section className="page-hero">
         <div className="page-hero-grid" aria-hidden="true" />
@@ -34,7 +34,7 @@ export default function ContactPageClient() {
               className="section-tag mb-6"
               initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.36, ease: [0.22, 1, 0.36, 1] }}
+              transition={{ duration: 0.36, ease: [0.22, 1, 0.36, 1] as const }}
             >
               Contact
             </m.div>
@@ -43,7 +43,7 @@ export default function ContactPageClient() {
               style={{ fontSize: 'var(--step-h1)' }}
               initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 18 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.42, delay: 0.04, ease: [0.22, 1, 0.36, 1] }}
+              transition={{ duration: 0.42, delay: 0.04, ease: [0.22, 1, 0.36, 1] as const }}
             >
               Let&apos;s build the right kind of attention.
             </m.h1>
@@ -51,7 +51,7 @@ export default function ContactPageClient() {
               className="mt-6 max-w-xl font-sans text-[1rem] font-normal leading-relaxed text-white/74"
               initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.38, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
+              transition={{ duration: 0.38, delay: 0.1, ease: [0.22, 1, 0.36, 1] as const }}
             >
               Send your name and email. Add a message only if there is helpful context.
             </m.p>
@@ -160,6 +160,6 @@ export default function ContactPageClient() {
           </div>
         </Container>
       </section>
-    </main>
+    </div>
   );
 }

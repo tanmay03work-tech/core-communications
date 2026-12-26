@@ -10,7 +10,7 @@ These are the primary links to access your digital properties:
 
 | Platform | Key Purpose | Direct Web Link | Login Requirements |
 | :--- | :--- | :--- | :--- |
-| **Sanity Studio** | Add, edit, or delete website pages and content. | [vnioiwzw.sanity.studio](https://vnioiwzw.sanity.studio) | Use your registered Google, GitHub, or email account. |
+| **Sanity Studio** | Add, edit, or delete website pages and content. | [core-communications-studio.vercel.app](https://core-communications-studio.vercel.app) | Use your registered Google, GitHub, or email account. |
 | **Vercel** | Monitor website health, speed, and active updates. | [vercel.com](https://vercel.com) | Access using your connected site owner account. |
 | **Google Analytics** | View real-time visitor traffic and reports. | [analytics.google.com](https://analytics.google.com) | Access using your company Google account. |
 

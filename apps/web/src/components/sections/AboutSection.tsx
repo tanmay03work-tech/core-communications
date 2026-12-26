@@ -20,7 +20,7 @@ const fadeUpChild = {
     opacity: 1,
     y: 0,
     filter: 'blur(0px)',
-    transition: {duration: 0.65, ease: [0.22, 1, 0.36, 1]},
+    transition: {duration: 0.65, ease: [0.22, 1, 0.36, 1] as const},
   },
 };
 
@@ -29,7 +29,7 @@ const dividerChild = {
   visible: {
     scaleX: 1,
     opacity: 1,
-    transition: {duration: 0.75, ease: [0.22, 1, 0.36, 1]},
+    transition: {duration: 0.75, ease: [0.22, 1, 0.36, 1] as const},
   },
 };
 
@@ -38,7 +38,7 @@ const headingRevealText = {
   visible: {
     y: '0%',
     opacity: 1,
-    transition: {duration: 0.86, ease: [0.22, 1, 0.36, 1]},
+    transition: {duration: 0.86, ease: [0.22, 1, 0.36, 1] as const},
   },
 };
 
@@ -46,7 +46,7 @@ const headingRevealMask = {
   hidden: {x: '-112%'},
   visible: {
     x: '112%',
-    transition: {duration: 0.95, ease: [0.22, 1, 0.36, 1], delay: 0.08},
+    transition: {duration: 0.95, ease: [0.22, 1, 0.36, 1] as const, delay: 0.08},
   },
 };
 
@@ -108,7 +108,7 @@ export default function AboutSection() {
 
                   <div className="relative">
                     <div className="mx-auto max-w-5xl space-y-5">
-                      <m.p className="overflow-hidden font-heading text-[clamp(2rem,4.5vw,4rem)] font-semibold leading-[1.08] tracking-[-0.015em] text-navy">
+                      <m.h2 className="overflow-hidden font-heading text-[clamp(2rem,4.5vw,4rem)] font-semibold leading-[1.08] tracking-[-0.015em] text-navy">
                         <span className="relative inline-block overflow-hidden pb-1">
                           <m.span variants={headingRevealText} className="inline-block">
                             {ABOUT.heading}
@@ -119,7 +119,7 @@ export default function AboutSection() {
                             className="absolute inset-y-0 left-0 w-full bg-[linear-gradient(90deg,transparent,rgba(0,184,150,0.18),rgba(201,149,42,0.2),transparent)]"
                           />
                         </span>
-                      </m.p>
+                      </m.h2>
 
                       {bodyParagraphs.map((paragraph) => (
                         <m.p
@@ -166,7 +166,7 @@ export default function AboutSection() {
                             className="flex min-w-0 items-center gap-3 text-[0.66rem] font-bold uppercase tracking-[0.2em] text-navy/54"
                           >
                             <span>India</span>
-                            <span className="h-px min-w-8 flex-1 bg-[linear-gradient(90deg,rgba(201,149,42,0.6),rgba(0,184,150,0.55))]" />
+                            <span className="corridor-line h-px min-w-8 flex-1 bg-[linear-gradient(90deg,rgba(201,149,42,0.6),rgba(0,184,150,0.55))]" />
                             <span>Australia</span>
                           </div>
                         </div>

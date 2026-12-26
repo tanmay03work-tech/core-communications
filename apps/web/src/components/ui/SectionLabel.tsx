@@ -27,7 +27,7 @@ export default function SectionLabel({
               scaleX: 1,
               transition: prefersReducedMotion
                 ? { duration: 0 }
-                : { duration: 0.5, ease: [0.22, 1, 0.36, 1] },
+                : { duration: 0.5, ease: [0.22, 1, 0.36, 1] as const },
             },
           }}
         />
@@ -40,7 +40,7 @@ export default function SectionLabel({
               y: 0,
               transition: prefersReducedMotion
                 ? { duration: 0 }
-                : { duration: 0.45, delay: 0.12, ease: [0.22, 1, 0.36, 1] },
+                : { duration: 0.45, delay: 0.12, ease: [0.22, 1, 0.36, 1] as const },
             },
           }}
         >

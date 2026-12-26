@@ -1,30 +1,17 @@
-import js from '@eslint/js';
-import tsParser from '@typescript-eslint/parser';
-import tsPlugin from '@typescript-eslint/eslint-plugin';
+import nextVitals from 'eslint-config-next/core-web-vitals';
+import nextTypescript from 'eslint-config-next/typescript';
 
-export default [
+const config = [
+  {ignores: ['.next/**', 'next-env.d.ts']},
+  ...nextVitals,
+  ...nextTypescript,
   {
-    ignores: ['.next/**', 'node_modules/**', 'dist/**', 'coverage/**'],
-  },
-  js.configs.recommended,
-  {
-    files: ['src/**/*.ts', 'src/**/*.tsx'],
-    languageOptions: {
-      parser: tsParser,
-      parserOptions: {
-        ecmaVersion: 'latest',
-        sourceType: 'module',
-        ecmaFeatures: {
-          jsx: true,
-        },
-      },
-    },
-    plugins: {
-      '@typescript-eslint': tsPlugin,
-    },
     rules: {
-      ...tsPlugin.configs.recommended.rules,
-      'no-undef': 'off',
+      // Browser-only values (storage, media queries) are read after hydration on purpose.
+      'react-hooks/set-state-in-effect': 'off',
+      'react/no-unescaped-entities': 'off',
     },
   },
 ];
+
+export default config;

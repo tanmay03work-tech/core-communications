@@ -74,7 +74,7 @@ export default function SectorsFocusSection() {
             initial={prefersReducedMotion ? {opacity: 1, y: 0} : {opacity: 0, y: 24}}
             whileInView={{opacity: 1, y: 0}}
             viewport={{once: true, margin: '-80px'}}
-            transition={prefersReducedMotion ? {duration: 0} : {duration: 0.6, ease: [0.22, 1, 0.36, 1]}}
+            transition={prefersReducedMotion ? {duration: 0} : {duration: 0.6, ease: [0.22, 1, 0.36, 1] as const}}
           >
             <div className={HOMEPAGE_SECTORS.subheading ? undefined : 'lg:col-span-2'}>
               <SectionLabel className="text-primary">{HOMEPAGE_SECTORS.eyebrow}</SectionLabel>
@@ -108,7 +108,7 @@ export default function SectorsFocusSection() {
                       filter: 'blur(0px)',
                       transition: prefersReducedMotion
                         ? {duration: 0}
-                        : {duration: 0.54, ease: [0.22, 1, 0.36, 1]},
+                        : {duration: 0.54, ease: [0.22, 1, 0.36, 1] as const},
                     },
                   }}
                   whileHover={
@@ -117,17 +117,17 @@ export default function SectorsFocusSection() {
                       : {
                           y: -4,
                           borderColor: 'rgba(0,184,150,0.28)',
-                          transition: {duration: 0.25, ease: [0.22, 1, 0.36, 1]},
+                          transition: {duration: 0.25, ease: [0.22, 1, 0.36, 1] as const},
                         }
                   }
-                  className="group relative min-h-[10.5rem] overflow-hidden border border-navy/8 bg-white p-5 shadow-[0_8px_28px_rgba(13,27,42,0.055)]"
+                  className="glow-card depth-light group relative min-h-[10.5rem] overflow-hidden border border-navy/8 bg-white p-5"
                 >
                   <div className="absolute inset-x-0 top-0 h-[3px] origin-left bg-[linear-gradient(90deg,var(--gold),var(--blue))] opacity-80 transition-opacity duration-300 group-hover:opacity-100" />
                   <div className="pointer-events-none absolute -right-12 -top-12 h-28 w-28 rounded-full bg-[radial-gradient(circle,rgba(0,184,150,0.1),transparent_68%)] opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
 
                   <div className="relative z-10 flex h-full flex-col">
                     <div className="mb-5 flex items-start justify-between gap-4">
-                      <span className="inline-flex h-10 w-10 items-center justify-center border border-navy/8 bg-navy/[0.035] text-accent">
+                      <span className="icon-tile inline-flex h-10 w-10 items-center justify-center border border-navy/8 bg-navy/[0.035] text-accent">
                         <Icon aria-hidden="true" className="h-5 w-5" strokeWidth={1.9} />
                       </span>
                       <span className="inline-flex max-w-[7.5rem] items-center bg-accent/10 px-2.5 py-1 text-[0.58rem] font-bold uppercase tracking-[0.14em] text-navy/68">

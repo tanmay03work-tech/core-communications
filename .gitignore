@@ -44,3 +44,8 @@ next-env.d.ts
 
 # reference files
 _reference/
+
+# local package store, logs and personal data
+.pnpm-store/
+*.log
+apps/web/data/

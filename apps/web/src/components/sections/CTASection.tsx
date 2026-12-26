@@ -110,7 +110,7 @@ export default function CTASection({section}: CTASectionProps) {
             initial={prefersReducedMotion ? {opacity: 0} : {opacity: 0, y: 16}}
             whileInView={prefersReducedMotion ? {opacity: 1} : {opacity: 1, y: 0}}
             viewport={{once: true, margin: '-60px'}}
-            transition={prefersReducedMotion ? {duration: 0} : {duration: 0.6, delay: 0.3, ease: [0.22, 1, 0.36, 1]}}
+            transition={prefersReducedMotion ? {duration: 0} : {duration: 0.6, delay: 0.3, ease: [0.22, 1, 0.36, 1] as const}}
           >
             {body}
           </m.p>
@@ -120,7 +120,7 @@ export default function CTASection({section}: CTASectionProps) {
             initial={prefersReducedMotion ? {opacity: 0} : {opacity: 0, y: 16}}
             whileInView={prefersReducedMotion ? {opacity: 1} : {opacity: 1, y: 0}}
             viewport={{once: true}}
-            transition={prefersReducedMotion ? {duration: 0} : {duration: 0.5, delay: 0.48, ease: [0.22, 1, 0.36, 1]}}
+            transition={prefersReducedMotion ? {duration: 0} : {duration: 0.5, delay: 0.48, ease: [0.22, 1, 0.36, 1] as const}}
           >
             <Link href={primary.href} className="btn-primary">
               <span>{primary.label}</span>

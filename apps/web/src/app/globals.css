@@ -1,5 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=Merriweather:ital,wght@0,300;0,700;1,300;1,700&family=Open+Sans:wght@300;400;600&family=Poppins:wght@400;500;600;700&display=swap');
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -51,9 +49,10 @@
     --color-navy-80:  rgba(13,27,42,0.08);
 
     /* ── Font ────────────────────────────────────────── */
-    --font-poppins:   'Poppins', sans-serif;
-    --font-open-sans: 'Open Sans', sans-serif;
-    --font-merriweather: 'Merriweather', serif;
+    /* --ff-* come from next/font in app/fonts.ts */
+    --font-poppins:   var(--ff-poppins), sans-serif;
+    --font-open-sans: var(--ff-open-sans), sans-serif;
+    --font-merriweather: var(--ff-merriweather), serif;
     --font-sans:      var(--font-open-sans);
     --font-Sans-serif:var(--font-open-sans);
     --font-heading:   var(--font-poppins);
@@ -172,11 +171,13 @@
     font-size: var(--step-body);
     background: var(--gradient-section-blend);
     color: var(--color-primary);
-    cursor: none;
     overflow-x: hidden;
     line-height: 1.7;
     -webkit-font-smoothing: antialiased;
   }
+
+  /* Set by CustomCursor, so the real cursor stays visible until its replacement is running. */
+  html.has-custom-cursor body { cursor: none; }
 
   img, svg, video, canvas {
     max-width: 100%;
@@ -249,7 +250,7 @@
   .page-hero::after {
     content: '';
     position: absolute;
-    inset-x: 0;
+    inset-inline: 0;
     bottom: 0;
     height: 1px;
     background: var(--gradient-accent-line);
@@ -476,7 +477,7 @@
   .card-service::before {
     content: '';
     position: absolute;
-    inset-y: 0;
+    inset-block: 0;
     left: 0;
     width: 100%;
     background: linear-gradient(90deg, rgba(0,184,150,0.08), transparent 60%);
@@ -498,7 +499,7 @@
   .card-work::before {
     content: '';
     position: absolute;
-    inset-x: 0;
+    inset-inline: 0;
     top: 0;
     height: 3px;
     background: linear-gradient(90deg, var(--gold), var(--blue));
@@ -757,4 +758,375 @@
 @keyframes gridShift {
   0%   { transform: translateY(0); }
   100% { transform: translateY(60px); }
+}
+
+/* ═══════════════════════════════════════════════════════
+   HERO
+   Plain CSS, so the hero is painted before any JavaScript runs.
+   ═══════════════════════════════════════════════════════ */
+.hero-shell {
+  background: var(--gradient-hero);
+}
+
+.hero-grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(0, 184, 150, 0.08) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 184, 150, 0.08) 1px, transparent 1px);
+  background-size: 58px 58px;
+  mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.95), transparent 92%);
+  animation: heroGridShift 18s linear infinite;
+  pointer-events: none;
+}
+
+.hero-noise {
+  position: absolute;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140' viewBox='0 0 140 140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.16'/%3E%3C/svg%3E");
+  mix-blend-mode: soft-light;
+  opacity: 0.22;
+  pointer-events: none;
+}
+
+.hero-blob {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(80px);
+  pointer-events: none;
+}
+
+.hero-blob-one {
+  top: 10%;
+  left: -6rem;
+  width: 24rem;
+  height: 24rem;
+  background: radial-gradient(circle, rgba(0, 184, 150, 0.22), transparent 68%);
+}
+
+.hero-blob-two {
+  right: 10%;
+  top: 18%;
+  width: 30rem;
+  height: 30rem;
+  background: radial-gradient(circle, rgba(201, 149, 42, 0.12), transparent 70%);
+}
+
+.hero-blob-three {
+  bottom: -8rem;
+  right: 22%;
+  width: 26rem;
+  height: 26rem;
+  background: radial-gradient(circle, rgba(0, 212, 170, 0.16), transparent 72%);
+}
+
+.hero-scroll-line {
+  position: relative;
+  display: inline-flex;
+  width: 40px;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.12);
+  overflow: hidden;
+}
+
+.hero-scroll-line::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, rgba(0, 184, 150, 0.95), transparent);
+  animation: scrollLine 1.8s ease-in-out infinite;
+}
+
+@keyframes heroGridShift {
+  from {
+    transform: translateY(0);
+  }
+
+  to {
+    transform: translateY(58px);
+  }
+}
+
+@keyframes scrollLine {
+  0% {
+    transform: translateX(-120%);
+  }
+
+  100% {
+    transform: translateX(120%);
+  }
+}
+
+.metric-pill {
+  box-shadow: 0 18px 48px rgba(12, 20, 40, 0.18);
+  transition:
+    transform 0.3s ease,
+    border-color 0.3s ease,
+    box-shadow 0.3s ease;
+}
+
+.metric-pill:hover {
+  box-shadow:
+    0 18px 48px rgba(12, 20, 40, 0.18),
+    0 0 24px rgba(0, 184, 150, 0.14);
+}
+
+.metric-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 9999px;
+  background: linear-gradient(135deg, rgba(201, 149, 42, 1), rgba(0, 184, 150, 1));
+  animation: metricPulse 1.9s ease-in-out infinite;
+  flex-shrink: 0;
+}
+
+@keyframes metricPulse {
+  0%,
+  100% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 rgba(0, 184, 150, 0.32);
+  }
+
+  50% {
+    transform: scale(1.18);
+    box-shadow: 0 0 0 10px rgba(0, 184, 150, 0);
+  }
+}
+
+.radar-shell {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 9999px;
+  background:
+    radial-gradient(circle at center, rgba(0, 184, 150, 0.1) 0%, transparent 46%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.05), transparent);
+}
+
+.radar-sweep {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: conic-gradient(
+    from 0deg,
+    rgba(0, 184, 150, 0) 0deg,
+    rgba(0, 184, 150, 0.02) 250deg,
+    rgba(0, 184, 150, 0.58) 315deg,
+    rgba(0, 212, 170, 0.2) 338deg,
+    rgba(0, 184, 150, 0) 360deg
+  );
+  animation: radarRotate 8s linear infinite;
+}
+
+.radar-ring {
+  position: absolute;
+  border-radius: inherit;
+  border: 1px solid rgba(201, 149, 42, 0.18);
+  box-shadow: inset 0 0 30px rgba(0, 184, 150, 0.03);
+}
+
+.radar-dot {
+  position: absolute;
+  top: var(--dot-top);
+  left: var(--dot-left);
+  width: 10px;
+  height: 10px;
+  border-radius: 9999px;
+  background: rgba(0, 212, 170, 0.9);
+  box-shadow: 0 0 0 0 rgba(0, 212, 170, 0.45);
+  animation: radarBlink var(--dot-duration) ease-in-out infinite;
+  animation-delay: var(--dot-delay);
+}
+
+.radar-center {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 16px;
+  height: 16px;
+  border-radius: 9999px;
+  background: rgba(0, 184, 150, 0.9);
+  transform: translate(-50%, -50%);
+  box-shadow:
+    0 0 18px rgba(0, 184, 150, 0.8),
+    0 0 36px rgba(0, 212, 170, 0.35);
+  animation: centerPulse 2.8s ease-in-out infinite;
+}
+
+@keyframes radarRotate {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes radarBlink {
+  0%,
+  100% {
+    opacity: 0.15;
+    transform: scale(0.8);
+    box-shadow: 0 0 0 0 rgba(0, 212, 170, 0);
+  }
+
+  45% {
+    opacity: 1;
+    transform: scale(1.2);
+    box-shadow: 0 0 0 14px rgba(0, 212, 170, 0);
+  }
+}
+
+@keyframes centerPulse {
+  0%,
+  100% {
+    transform: translate(-50%, -50%) scale(1);
+    opacity: 0.9;
+  }
+
+  50% {
+    transform: translate(-50%, -50%) scale(1.16);
+    opacity: 1;
+  }
+}
+
+.hero-enter {
+  animation: heroEnter 0.7s var(--ease-spring) var(--enter-delay, 0s) both;
+}
+
+.hero-line {
+  animation: heroLine 0.82s var(--ease-spring) var(--enter-delay, 0s) both;
+}
+
+/* The largest text on the screen only slides, so it is readable from the first paint. */
+.hero-slide {
+  animation: heroSlide 0.7s var(--ease-spring) both;
+}
+
+@keyframes heroSlide {
+  from { transform: translateY(var(--enter-y, 20px)); }
+}
+
+@keyframes heroEnter {
+  from { opacity: 0; transform: translate(var(--enter-x, 0), var(--enter-y, 20px)); }
+}
+
+@keyframes heroLine {
+  from { transform: translateY(110%); }
+}
+
+/* ═══════════════════════════════════════════════════════
+   FINISHING — light, depth and motion on the approved design.
+   Nothing here changes size, spacing, type or brand colours.
+   ═══════════════════════════════════════════════════════ */
+
+/* Soft light that follows the pointer; PointerGlow sets --glow-x and --glow-y. */
+.glow-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  border-radius: inherit;
+  opacity: 0;
+  background: radial-gradient(18rem circle at var(--glow-x, 50%) var(--glow-y, 0%), rgba(0, 184, 150, 0.13), transparent 72%);
+  transition: opacity 0.45s var(--ease-smooth);
+}
+
+/* Layered shadows read as real depth instead of one flat blur. */
+.depth-light {
+  box-shadow:
+    0 1px 2px rgba(13, 27, 42, 0.04),
+    0 6px 16px rgba(13, 27, 42, 0.045),
+    0 18px 40px rgba(13, 27, 42, 0.05);
+  transition: box-shadow 0.4s var(--ease-smooth);
+}
+
+.depth-dark {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.07),
+    0 18px 44px rgba(4, 10, 20, 0.28);
+}
+
+.icon-tile {
+  transition:
+    background-color 0.35s var(--ease-smooth),
+    color 0.35s var(--ease-smooth),
+    transform 0.45s var(--ease-spring);
+}
+
+.ghost-number { transition: color 0.45s var(--ease-smooth); }
+
+@media (hover: hover) {
+  .glow-card:hover::after { opacity: 1; }
+
+  .depth-light:hover {
+    box-shadow:
+      0 1px 2px rgba(13, 27, 42, 0.05),
+      0 12px 26px rgba(13, 27, 42, 0.07),
+      0 30px 60px rgba(13, 27, 42, 0.09);
+  }
+
+  .group:hover .icon-tile {
+    background-color: var(--blue);
+    color: #fff;
+    transform: translateY(-2px);
+  }
+
+  .group:hover .ghost-number { color: rgba(0, 184, 150, 0.22); }
+
+  .btn-primary:hover { box-shadow: 0 14px 34px rgba(0, 184, 150, 0.3); }
+  .btn-ghost:hover { box-shadow: 0 14px 30px rgba(13, 27, 42, 0.16); }
+}
+
+.btn-primary:active,
+.btn-ghost:active,
+.btn-outline-white:active { transform: scale(0.98); }
+
+/* Slow brand-coloured light behind the dark sections. */
+.aurora {
+  position: absolute;
+  inset: -20%;
+  pointer-events: none;
+  background:
+    radial-gradient(38rem circle at 18% 24%, rgba(0, 184, 150, 0.13), transparent 70%),
+    radial-gradient(32rem circle at 84% 78%, rgba(201, 149, 42, 0.09), transparent 70%);
+}
+
+/* A point of light travelling the India to Australia line. */
+.corridor-line { position: relative; }
+
+.corridor-line::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle, #00d4aa 0 2.5px, rgba(0, 212, 170, 0.28) 3px 5px, transparent 6px) left center / 12px 12px no-repeat;
+  height: 12px;
+  top: -5.5px;
+  animation: corridorTravel 5.5s var(--ease-smooth) infinite;
+}
+
+@keyframes corridorTravel {
+  0% { transform: translateX(0); opacity: 0; }
+  12%, 82% { opacity: 1; }
+  100% { transform: translateX(calc(100% - 12px)); opacity: 0; }
+}
+
+@media (min-width: 1024px) {
+  .aurora { animation: auroraDrift 22s ease-in-out infinite alternate; }
+}
+
+@keyframes auroraDrift {
+  from { transform: translate3d(-4%, -3%, 0); }
+  to { transform: translate3d(5%, 4%, 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .corridor-line::after { display: none; }
+
+  html { scroll-behavior: auto; }
+
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

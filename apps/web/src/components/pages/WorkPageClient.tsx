@@ -54,7 +54,7 @@ export default function WorkPageClient({ studies }: WorkPageClientProps) {
   });
 
   return (
-    <main>
+    <div>
       {/* ─── Page Hero ───────────────────────────────────── */}
       <section className="page-hero">
         <div className="page-hero-grid" aria-hidden="true" />
@@ -115,7 +115,7 @@ export default function WorkPageClient({ studies }: WorkPageClientProps) {
               >
                 <Link
                   href={`/work/${getStudySlug(study)}`}
-                  className="card-work group flex h-full min-w-0 flex-col justify-between rounded-[1.25rem] border border-navy/8 bg-white p-[clamp(1.25rem,5vw,2.5rem)] no-underline shadow-[0_4px_20px_rgba(13,27,42,0.02)] transition-all duration-300 hover:-translate-y-1 hover:border-accent/28 hover:shadow-[0_16px_48px_rgba(13,27,42,0.08)] sm:rounded-[1.5rem]"
+                  className="card-work glow-card depth-light group flex h-full min-w-0 flex-col justify-between rounded-[1.25rem] border border-navy/8 bg-white p-[clamp(1.25rem,5vw,2.5rem)] no-underline shadow-[0_4px_20px_rgba(13,27,42,0.02)] transition-all duration-300 hover:-translate-y-1 hover:border-accent/28 hover:shadow-[0_16px_48px_rgba(13,27,42,0.08)] sm:rounded-[1.5rem]"
                 >
                   <div>
                     {/* Tag + arrow */}
@@ -175,6 +175,6 @@ export default function WorkPageClient({ studies }: WorkPageClientProps) {
           </div>
         </Container>
       </section>
-    </main>
+    </div>
   );
 }

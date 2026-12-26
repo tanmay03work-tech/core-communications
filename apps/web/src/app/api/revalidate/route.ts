@@ -1,5 +1,6 @@
 import {revalidatePath, revalidateTag} from 'next/cache';
-import { NextResponse } from 'next/server';
+import {NextResponse} from 'next/server';
+import {safeEqual} from '@/lib/security';
 
 type RevalidatePayload = {
   _type?: string;
@@ -13,11 +14,10 @@ type RevalidatePayload = {
 function resolveSlug(payload: RevalidatePayload | null) {
   const slug = payload?.slug ?? payload?.document?.slug;
 
-  if (typeof slug === 'string') {
-    return slug;
-  }
+  const value = typeof slug === 'string' ? slug : slug?.current;
 
-  return slug?.current;
+  // Some CMS slugs carry a leading slash or a folder.
+  return value?.replace(/^\/+|\/+$/g, '').split('/').pop();
 }
 
 function resolveType(payload: RevalidatePayload | null) {
@@ -27,7 +27,7 @@ function resolveType(payload: RevalidatePayload | null) {
 export async function POST(request: Request) {
   const secret = request.headers.get('x-revalidate-secret');
 
-  if (!process.env.REVALIDATE_SECRET || secret !== process.env.REVALIDATE_SECRET) {
+  if (!process.env.REVALIDATE_SECRET || !secret || !safeEqual(secret, process.env.REVALIDATE_SECRET)) {
     return NextResponse.json({ ok: false, message: 'Unauthorized' }, { status: 401 });
   }
 
@@ -35,44 +35,44 @@ export async function POST(request: Request) {
   const slug = resolveSlug(payload);
   const documentType = resolveType(payload);
 
-  revalidateTag('sanity');
+  revalidateTag('sanity', {expire: 0});
 
   if (documentType === 'siteSettings') {
-    revalidateTag('siteSettings');
+    revalidateTag('siteSettings', {expire: 0});
   }
 
   if (documentType === 'service') {
-    revalidateTag('services');
+    revalidateTag('services', {expire: 0});
   }
 
   if (documentType === 'teamMember') {
-    revalidateTag('teamMembers');
+    revalidateTag('teamMembers', {expire: 0});
   }
 
   if (documentType === 'clientLogo') {
-    revalidateTag('clientLogos');
+    revalidateTag('clientLogos', {expire: 0});
   }
 
   if (documentType === 'caseStudy') {
-    revalidateTag('caseStudies');
+    revalidateTag('caseStudies', {expire: 0});
     if (slug) {
-      revalidateTag(`caseStudy:${slug}`);
+      revalidateTag(`caseStudy:${slug}`, {expire: 0});
       revalidatePath(`/work/${slug}`);
     }
   }
 
   if (documentType === 'blogPost') {
-    revalidateTag('blogPosts');
+    revalidateTag('blogPosts', {expire: 0});
     if (slug) {
-      revalidateTag(`blogPost:${slug}`);
+      revalidateTag(`blogPost:${slug}`, {expire: 0});
       revalidatePath(`/blogs/${slug}`);
-      revalidatePath(`/blog/${slug}`);
     }
     revalidatePath('/blogs');
   }
 
   revalidatePath('/');
   revalidatePath('/work');
+  revalidatePath('/sitemap.xml');
 
   return NextResponse.json({
     ok: true,

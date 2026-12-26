@@ -1,21 +1,20 @@
-import type {Metadata} from 'next';
 import Link from 'next/link';
 import {ArrowUpRight, Clock, User, Calendar} from 'lucide-react';
 import {Container} from '@/components/layout/Container';
+import StructuredData from '@/components/seo/StructuredData';
+import {buildMetadata} from '@/lib/metadata';
 import {getBlogPosts} from '@/lib/sanity/content';
 import {SanityImage} from '@/lib/sanity/image';
+import {cleanSlug} from '@/lib/slug';
+import {breadcrumbStructuredData} from '@/lib/structured-data';
 import type {BlogPost} from '@/types';
 
-export const metadata: Metadata = {
-  title: 'Blogs',
-  description: 'Ideas, market notes, and communications thinking from Core Communications.',
-};
-
-function getSlug(post: Pick<BlogPost, 'slug'>) {
-  const rawSlug = post.slug?.current ?? '';
-  const cleanSlug = rawSlug.replace(/^\/+|\/+$/g, '');
-  return cleanSlug.split('/').pop() || cleanSlug;
-}
+export const metadata = buildMetadata({
+  title: 'B2B PR & Communications Insights',
+  description:
+    'Practical thinking on B2B PR, crisis communications, AI search visibility and media strategy from the Core Communications team.',
+  pathname: '/blogs',
+});
 
 function formatDate(date?: string) {
   if (!date) return null;
@@ -28,7 +27,7 @@ function formatDate(date?: string) {
 }
 
 function BlogCard({post, featured = false}: {post: BlogPost; featured?: boolean}) {
-  const slug = getSlug(post);
+  const slug = cleanSlug(post.slug?.current);
   const date = formatDate(post.publishedAt);
 
   if (featured) {
@@ -149,18 +148,12 @@ function BlogCard({post, featured = false}: {post: BlogPost; featured?: boolean}
 }
 
 export default async function BlogPage() {
-  let posts: BlogPost[] = [];
-
-  try {
-    posts = (await getBlogPosts()) ?? [];
-  } catch (error) {
-    console.error('getBlogPosts error:', error);
-  }
-
+  const posts = (await getBlogPosts()) ?? [];
   const [featuredPost, ...restPosts] = posts;
 
   return (
-    <main className="bg-surface-light text-navy">
+    <div className="bg-surface-light text-navy">
+      <StructuredData data={breadcrumbStructuredData([{name: 'Blogs', pathname: '/blogs'}])} />
       <section className="page-hero">
         <div className="page-hero-grid" aria-hidden="true" />
         <div className="page-hero-glow" aria-hidden="true" />
@@ -188,7 +181,7 @@ export default async function BlogPage() {
               {restPosts.length ? (
                 <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
                   {restPosts.map((post) => (
-                    <BlogCard key={post._id ?? getSlug(post)} post={post} />
+                    <BlogCard key={post._id ?? cleanSlug(post.slug?.current)} post={post} />
                   ))}
                 </div>
               ) : null}
@@ -204,6 +197,6 @@ export default async function BlogPage() {
           )}
         </Container>
       </section>
-    </main>
+    </div>
   );
 }

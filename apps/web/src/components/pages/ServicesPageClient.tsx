@@ -38,7 +38,7 @@ export default function ServicesPageClient() {
   const prefersReducedMotion = useReducedMotionSafe();
 
   return (
-    <main>
+    <div>
       {/* ─── Page Hero ───────────────────────────────────── */}
       <section className="page-hero">
         <div className="page-hero-grid" aria-hidden="true" />
@@ -49,7 +49,7 @@ export default function ServicesPageClient() {
               className="section-tag mb-6"
               initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+              transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] as const }}
             >
               Services
             </m.div>
@@ -58,7 +58,7 @@ export default function ServicesPageClient() {
               style={{ fontSize: 'var(--step-h1)' }}
               initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 28 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.75, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
+              transition={{ duration: 0.75, delay: 0.1, ease: [0.22, 1, 0.36, 1] as const }}
             >
               Services that turn visibility into business relevance.
             </m.h1>
@@ -192,6 +192,6 @@ export default function ServicesPageClient() {
           </div>
         </Container>
       </section>
-    </main>
+    </div>
   );
 }

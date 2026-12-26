@@ -42,6 +42,7 @@ export default function TeamSection() {
             backgroundSize: '100% 80px',
           }}
         />
+        <div aria-hidden="true" className="aurora" />
 
         <div className="relative z-10 mx-auto max-w-7xl px-5 md:px-8 lg:px-16 xl:px-24">
           {/* Section header */}
@@ -72,18 +73,18 @@ export default function TeamSection() {
                     opacity: 1,
                     x: 0,
                     filter: 'blur(0px)',
-                    transition: prefersReducedMotion ? {duration: 0} : {duration: 0.65, ease: [0.22, 1, 0.36, 1]},
+                    transition: prefersReducedMotion ? {duration: 0} : {duration: 0.65, ease: [0.22, 1, 0.36, 1] as const},
                   },
                 }}
                 whileHover={prefersReducedMotion ? undefined : {borderColor: 'rgba(0,184,150,0.28)', transition: {duration: 0.3}}}
-                className="group relative flex items-start gap-6 overflow-hidden border border-white/[0.07] bg-white/[0.03] p-[var(--card-pad)]"
+                className="glow-card depth-dark group relative flex items-start gap-6 overflow-hidden border border-white/[0.07] bg-white/[0.03] p-[var(--card-pad)]"
               >
                 {/* Top accent bar that slides on hover */}
                 <m.div
                   className="absolute inset-x-0 top-0 h-[2px] origin-left bg-[linear-gradient(90deg,rgba(201,149,42,0.78),rgba(0,184,150,0.72))]"
                   initial={{scaleX: 0}}
                   whileHover={prefersReducedMotion ? undefined : {scaleX: 1}}
-                  transition={prefersReducedMotion ? {duration: 0} : {duration: 0.4, ease: [0.22, 1, 0.36, 1]}}
+                  transition={prefersReducedMotion ? {duration: 0} : {duration: 0.4, ease: [0.22, 1, 0.36, 1] as const}}
                 />
 
                 {/* Avatar */}
@@ -92,7 +93,7 @@ export default function TeamSection() {
                   initial={prefersReducedMotion ? {opacity: 0} : {clipPath: 'circle(0% at 50% 50%)', scale: 0.82}}
                   whileInView={prefersReducedMotion ? {opacity: 1} : {clipPath: 'circle(50% at 50% 50%)', scale: 1}}
                   viewport={{once: true}}
-                  transition={prefersReducedMotion ? {duration: 0} : {duration: 0.55, delay: 0.18, ease: [0.22, 1, 0.36, 1]}}
+                  transition={prefersReducedMotion ? {duration: 0} : {duration: 0.55, delay: 0.18, ease: [0.22, 1, 0.36, 1] as const}}
                 >
                   {member.photo ? (
                     <Image

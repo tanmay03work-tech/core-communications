@@ -67,7 +67,7 @@ export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [lowPowerMode, setLowPowerMode] = useState(false);
   const [ripples, setRipples] = useState<Ripple[]>([]);
-  const magnetic = useMagnetic<HTMLDivElement>(10);
+  const {ref: magneticRef, style: magneticStyle, onMouseMove, onMouseLeave} = useMagnetic<HTMLDivElement>(10);
   const {scrollY, scrollYProgress} = useScroll();
   const progressScale = useSpring(scrollYProgress, {
     stiffness: 150,
@@ -225,26 +225,26 @@ export default function Navbar() {
                           className="absolute inset-x-4 bottom-[7px] h-px origin-left rounded-full bg-[linear-gradient(90deg,rgba(201,149,42,0.78),rgba(0,184,150,0.92))]"
                           variants={{
                             rest: {
-                              scaleX: 0,
-                              opacity: 0.72,
+                              scaleX: link.active ? 1 : 0,
+                              opacity: 0.9,
                             },
                             hover: {
                               scaleX: 1,
                               opacity: 1,
                             },
                           }}
-                          transition={{duration: 0.24, ease: [0.16, 1, 0.3, 1]}}
+                          transition={{duration: 0.24, ease: [0.16, 1, 0.3, 1] as const}}
                         />
                       </Link>
                     </m.div>
                   ))}
 
                   <m.div
-                    ref={magnetic.ref}
+                    ref={magneticRef}
                     className="ml-2"
-                    style={lowPowerMode ? undefined : magnetic.style}
-                    onMouseMove={lowPowerMode ? undefined : magnetic.onMouseMove}
-                    onMouseLeave={lowPowerMode ? undefined : magnetic.onMouseLeave}
+                    style={lowPowerMode ? undefined : magneticStyle}
+                    onMouseMove={lowPowerMode ? undefined : onMouseMove}
+                    onMouseLeave={lowPowerMode ? undefined : onMouseLeave}
                   >
                     <Link
                       href="/contact"

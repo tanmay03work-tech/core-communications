@@ -1,4 +1,3 @@
-import {groq} from 'next-sanity';
 import type {
   BlogPost,
   CaseStudy,
@@ -10,6 +9,9 @@ import type {
   SiteSettings,
   TeamMember,
 } from '@/types';
+
+/** Marks GROQ strings for editor highlighting. */
+const groq = String.raw;
 
 const imageFields = groq`
   {
@@ -134,8 +136,7 @@ export const getCaseStudyBySlugQuery = groq`
     slug.current == $slug ||
     slug.current == "/" + $slug ||
     slug.current == "work/" + $slug ||
-    slug.current == "/work/" + $slug ||
-    slug.current match $slug
+    slug.current == "/work/" + $slug
   )][0]{
     ...,
     coverImage${imageFields},
@@ -165,7 +166,7 @@ export const getFeaturedCaseStudiesQuery = groq`
 `;
 
 export const getAllBlogPostsQuery = groq`
-  *[_type == "blogPost" && defined(slug.current)] | order(featured desc, publishedAt desc){
+  *[_type == "blogPost" && defined(slug.current)] | order(featured desc, coalesce(publishedAt, _createdAt) desc){
     _id,
     _type,
     title,
@@ -176,7 +177,7 @@ export const getAllBlogPostsQuery = groq`
     authorRole,
     authorUrl,
     readTime,
-    publishedAt,
+    "publishedAt": coalesce(publishedAt, _createdAt),
     featured,
     coverImage${imageFields}
   }
@@ -190,10 +191,10 @@ export const getBlogPostBySlugQuery = groq`
     slug.current == "/blog/" + $slug ||
     slug.current == "blogs/" + $slug ||
     slug.current == "/blogs/" + $slug ||
-    slug.current == $slug + "/" ||
-    slug.current match $slug
+    slug.current == $slug + "/"
   )][0]{
     ...,
+    "publishedAt": coalesce(publishedAt, _createdAt),
     coverImage${imageFields},
     seo${seoFields},
     bodyContent[]${portableTextFields},
@@ -275,6 +276,15 @@ export const getAllServicesQuery = groq`
 
 export const getCaseStudySlugsQuery = groq`
   *[_type == "caseStudy" && defined(slug.current)].slug.current
+`;
+
+export type SitemapEntry = {slug: string; updatedAt: string};
+
+export const getSitemapEntriesQuery = groq`
+  *[_type == $type && defined(slug.current)]{
+    "slug": slug.current,
+    "updatedAt": _updatedAt
+  }
 `;
 
 export const sanityQueries = {

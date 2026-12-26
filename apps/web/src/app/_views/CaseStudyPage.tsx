@@ -7,29 +7,24 @@ import SectionRenderer from '@/components/sections/SectionRenderer';
 import PortableTextContent from '@/components/sections/PortableTextContent';
 import SectionLabel from '@/components/ui/SectionLabel';
 import {CASE_STUDIES} from '@/lib/constants';
-import {buildMetadata, buildOgImageUrl, getAbsoluteUrl, getSiteUrl} from '@/lib/metadata';
-import {sanityFetch} from '@/lib/sanity/client';
-import {getCaseStudyBySlug} from '@/lib/sanity/content';
+import {buildMetadata, buildOgImageUrl, getAbsoluteUrl, meaningfulText} from '@/lib/metadata';
+import {getCaseStudyBySlug, getEntries} from '@/lib/sanity/content';
 import {getSanityImageUrl} from '@/lib/sanity/image';
+import {cleanSlug} from '@/lib/slug';
+import {breadcrumbStructuredData, organizationReference} from '@/lib/structured-data';
 import type {CaseStudy as SanityCaseStudy} from '@/types';
 
 type CaseStudyPageProps = {
-  params: {slug: string};
+  params: Promise<{slug: string}>;
 };
 
 type StaticCaseStudy = (typeof CASE_STUDIES.items)[number];
-type CaseStudyRouteParams = {slug: string};
-type CaseStudySlugResult = {slug?: string | null};
 type CompactBlock = {
   _key?: string;
   title: string;
   body?: string;
   bullets?: readonly string[];
 };
-
-function getStaticCaseStudy(slug: string) {
-  return CASE_STUDIES.items.find((item) => item.slug === slug) ?? null;
-}
 
 function getStudyDescription(study: SanityCaseStudy | StaticCaseStudy) {
   return 'description' in study ? study.description : study.desc;
@@ -65,15 +60,6 @@ function getStudyImage(study: SanityCaseStudy | StaticCaseStudy) {
 
 function getOptionalField(study: SanityCaseStudy | StaticCaseStudy, field: string): unknown {
   return field in study ? (study as Record<string, unknown>)[field] : undefined;
-}
-
-function normalizeSlug(slug: string | null | undefined) {
-  if (typeof slug !== 'string') {
-    return null;
-  }
-
-  const trimmedSlug = slug.trim();
-  return trimmedSlug.length > 0 ? trimmedSlug : null;
 }
 
 function getPlacementClass(name: string) {
@@ -139,88 +125,36 @@ function CompactInfoBlock({block, index}: {block: CompactBlock; index?: number})
   );
 }
 
-async function getSafeCaseStudyBySlug(slug: string) {
-  let decoded = slug;
-  try {
-    decoded = decodeURIComponent(slug).trim();
-  } catch (_) {
-    // fallback
-  }
-
-  const cleanSlug = decoded.replace(/^\/+|\/+$/g, '');
-  const seg = cleanSlug.split('/').pop() || cleanSlug;
-
-  try {
-    const study = await getCaseStudyBySlug(cleanSlug);
-    if (study) return study;
-    if (seg !== cleanSlug) {
-      const studyBySeg = await getCaseStudyBySlug(seg);
-      if (studyBySeg) return studyBySeg;
-    }
-  } catch (error) {
-    console.error(`getCaseStudyBySlug error for "${cleanSlug}":`, error);
-  }
-
-  const normalize = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, '');
-  const targetNorm = normalize(seg);
-
-  return (
-    CASE_STUDIES.items.find((item) => {
-      const normSlug = normalize(item.slug);
-      const normTitle = normalize(item.title);
-      const normClient = normalize(item.client);
-      return normSlug === targetNorm || normTitle === targetNorm || normClient === targetNorm;
-    }) ?? null
-  );
+async function getStudy(slug: string) {
+  return (await getCaseStudyBySlug(slug)) ?? CASE_STUDIES.items.find((item) => item.slug === slug) ?? null;
 }
 
-async function getSanityCaseStudySlugs(): Promise<string[]> {
-  try {
-    const works = await sanityFetch<CaseStudySlugResult[]>({
-      query: `*[_type == "caseStudy" && defined(slug.current)]{
-        "slug": slug.current
-      }`,
-      tags: ['caseStudies'],
-    });
-
-    if (!Array.isArray(works)) {
-      return [];
-    }
-
-    return works.map((work) => normalizeSlug(work?.slug)).filter((slug): slug is string => Boolean(slug));
-  } catch (error) {
-    console.error('generateStaticParams error:', error);
-    return [];
-  }
-}
-
-export async function generateStaticParams(): Promise<CaseStudyRouteParams[]> {
-  const cmsSlugs = await getSanityCaseStudySlugs();
-  return [...new Set(cmsSlugs)].map((slug) => ({slug}));
+export async function generateStaticParams() {
+  const entries = await getEntries('caseStudy');
+  return entries.map(({slug}) => ({slug}));
 }
 
 export async function generateMetadata({params}: CaseStudyPageProps): Promise<Metadata> {
-  const study = await getSafeCaseStudyBySlug(params.slug);
-  const pathname = `/work/${params.slug}`;
+  const slug = cleanSlug((await params).slug);
+  const study = await getStudy(slug);
 
   if (!study) {
-    return buildMetadata({
-      title: 'Case Study',
-      description: 'Explore our latest case study work.',
-      pathname,
-    });
+    return {title: 'Case study not found', robots: {index: false}};
   }
 
+  const seo = 'seo' in study ? study.seo : undefined;
+
   return buildMetadata({
-    title: 'seo' in study && study.seo?.metaTitle ? study.seo.metaTitle : study.title,
-    description: 'seo' in study && study.seo?.metaDescription ? study.seo.metaDescription : getStudyDescription(study),
-    pathname,
+    title: meaningfulText(seo?.metaTitle) ?? `${study.title} PR Case Study`,
+    description: meaningfulText(seo?.metaDescription) ?? getStudyDescription(study),
+    pathname: `/work/${slug}`,
     ogImage: getStudyImage(study),
   });
 }
 
 export default async function CaseStudyPage({params}: CaseStudyPageProps) {
-  const study = await getSafeCaseStudyBySlug(params.slug);
+  const slug = cleanSlug((await params).slug);
+  const study = await getStudy(slug);
 
   if (!study) {
     notFound();
@@ -253,20 +187,22 @@ export default async function CaseStudyPage({params}: CaseStudyPageProps) {
     name: title,
     headline: title,
     description,
-    url: getAbsoluteUrl(`/work/${params.slug}`),
+    url: getAbsoluteUrl(`/work/${slug}`),
     image: [imageUrl],
     genre: 'Case Study',
     keywords: ['Case Study', 'B2B PR', 'Core Communications', client, tag, sector].filter(Boolean),
-    creator: {
-      '@type': 'Organization',
-      name: 'Core Communications',
-      url: getSiteUrl(),
-    },
+    creator: organizationReference(),
   };
 
   return (
-    <main className="bg-surface-light text-navy">
+    <div className="bg-surface-light text-navy">
       <StructuredData data={structuredData} />
+      <StructuredData
+        data={breadcrumbStructuredData([
+          {name: 'Work', pathname: '/work'},
+          {name: title, pathname: `/work/${slug}`},
+        ])}
+      />
 
       <section className="border-y border-navy/12 bg-white pb-8 pt-32 md:pb-10 md:pt-36">
         <Container className="max-w-7xl">
@@ -354,6 +290,6 @@ export default async function CaseStudyPage({params}: CaseStudyPageProps) {
       </section>
 
       <SectionRenderer sections={sections} />
-    </main>
+    </div>
   );
 }

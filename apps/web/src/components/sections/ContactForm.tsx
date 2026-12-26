@@ -1,6 +1,7 @@
 'use client';
 
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { CheckCircle2, LoaderCircle, Send } from 'lucide-react';
 import { useForm } from 'react-hook-form';
@@ -8,31 +9,11 @@ import {
   SERVICE_INTEREST_OPTIONS,
   contactFormSchema,
   type ContactApiResponse,
+  type ContactFormData,
   type ContactFormInput,
 } from '@/lib/schema';
+import { useTurnstile } from '@/hooks/useTurnstile';
 import { cn } from '@/lib/utils';
-
-declare global {
-  interface Window {
-    turnstile?: {
-      render: (
-        container: string | HTMLElement,
-        options: {
-          sitekey: string;
-          size: 'invisible';
-          callback: (token: string) => void;
-          'expired-callback'?: () => void;
-          'error-callback'?: () => void;
-        },
-      ) => string;
-      execute: (widgetId: string) => void;
-      reset: (widgetId: string) => void;
-      remove: (widgetId: string) => void;
-    };
-  }
-}
-
-const turnstileSiteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
 
 const baseInputClassName =
   'w-full rounded-[1rem] border border-navy/12 bg-[rgba(244,246,249,0.95)] px-4 py-3.5 text-base text-navy outline-none transition placeholder:text-navy/35 focus:border-accent focus:bg-white disabled:cursor-not-allowed disabled:opacity-60';
@@ -47,11 +28,7 @@ type ToastState =
   | null;
 
 export function ContactForm() {
-  const turnstileId = useId().replace(/:/g, '');
-  const widgetIdRef = useRef<string | null>(null);
-  const executeResolverRef = useRef<((token: string) => void) | null>(null);
-  const executeRejecterRef = useRef<((error: Error) => void) | null>(null);
-  const executeTimeoutRef = useRef<number | null>(null);
+  const { containerRef, prepare, getToken } = useTurnstile();
   const [submitState, setSubmitState] = useState<SubmitState>({ status: 'idle' });
   const [toast, setToast] = useState<ToastState>(null);
 
@@ -61,7 +38,7 @@ export function ContactForm() {
     reset,
     setError,
     formState: { errors, isSubmitting },
-  } = useForm<ContactFormInput>({
+  } = useForm<ContactFormInput, unknown, ContactFormData>({
     resolver: zodResolver(contactFormSchema),
     defaultValues: {
       name: '',
@@ -80,162 +57,11 @@ export function ContactForm() {
     return () => window.clearTimeout(timeout);
   }, [toast]);
 
-  useEffect(() => {
-    if (!turnstileSiteKey) {
-      return;
-    }
-
-    let cancelled = false;
-
-    const mountWidget = () => {
-      if (cancelled || !window.turnstile || widgetIdRef.current) {
-        return;
-      }
-
-      const container = document.getElementById(turnstileId);
-      if (!container) {
-        return;
-      }
-
-      widgetIdRef.current = window.turnstile.render(container, {
-        sitekey: turnstileSiteKey,
-        size: 'invisible',
-        callback: (token) => {
-          if (executeTimeoutRef.current) {
-            window.clearTimeout(executeTimeoutRef.current);
-            executeTimeoutRef.current = null;
-          }
-
-          executeResolverRef.current?.(token);
-          executeResolverRef.current = null;
-          executeRejecterRef.current = null;
-        },
-        'expired-callback': () => {
-          if (executeTimeoutRef.current) {
-            window.clearTimeout(executeTimeoutRef.current);
-            executeTimeoutRef.current = null;
-          }
-
-          executeResolverRef.current = null;
-          executeRejecterRef.current?.(
-            new Error('Spam protection expired. Please try again.'),
-          );
-          executeRejecterRef.current = null;
-        },
-        'error-callback': () => {
-          const error = new Error(
-            'Spam protection could not be verified. Please try again.',
-          );
-
-          executeResolverRef.current = null;
-          executeRejecterRef.current?.(error);
-          executeRejecterRef.current = null;
-
-          if (executeTimeoutRef.current) {
-            window.clearTimeout(executeTimeoutRef.current);
-            executeTimeoutRef.current = null;
-          }
-
-          setToast({
-            tone: 'error',
-            message: error.message,
-          });
-        },
-      });
-    };
-
-    if (window.turnstile) {
-      mountWidget();
-    } else {
-      const existingScript = document.querySelector<HTMLScriptElement>(
-        'script[data-turnstile-script="true"]',
-      );
-
-      const onLoad = () => mountWidget();
-
-      if (existingScript) {
-        existingScript.addEventListener('load', onLoad);
-
-        return () => {
-          existingScript.removeEventListener('load', onLoad);
-          cancelled = true;
-          if (executeTimeoutRef.current) {
-            window.clearTimeout(executeTimeoutRef.current);
-            executeTimeoutRef.current = null;
-          }
-          if (widgetIdRef.current && window.turnstile) {
-            window.turnstile.remove(widgetIdRef.current);
-            widgetIdRef.current = null;
-          }
-        };
-      }
-
-      const script = document.createElement('script');
-      script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
-      script.async = true;
-      script.defer = true;
-      script.dataset.turnstileScript = 'true';
-      script.addEventListener('load', onLoad);
-      document.head.appendChild(script);
-
-      return () => {
-        script.removeEventListener('load', onLoad);
-        cancelled = true;
-        if (executeTimeoutRef.current) {
-          window.clearTimeout(executeTimeoutRef.current);
-          executeTimeoutRef.current = null;
-        }
-        if (widgetIdRef.current && window.turnstile) {
-          window.turnstile.remove(widgetIdRef.current);
-          widgetIdRef.current = null;
-        }
-      };
-    }
-
-    return () => {
-      cancelled = true;
-      if (executeTimeoutRef.current) {
-        window.clearTimeout(executeTimeoutRef.current);
-        executeTimeoutRef.current = null;
-      }
-      if (widgetIdRef.current && window.turnstile) {
-        window.turnstile.remove(widgetIdRef.current);
-        widgetIdRef.current = null;
-      }
-    };
-  }, [turnstileId]);
-
-  const getTurnstileToken = async () => {
-    if (!turnstileSiteKey) {
-      return '';
-    }
-
-    if (!window.turnstile || !widgetIdRef.current) {
-      throw new Error('Turnstile is still loading.');
-    }
-
-    return new Promise<string>((resolve, reject) => {
-      executeResolverRef.current = resolve;
-      executeRejecterRef.current = reject;
-      window.turnstile?.reset(widgetIdRef.current!);
-      window.turnstile?.execute(widgetIdRef.current!);
-
-      executeTimeoutRef.current = window.setTimeout(() => {
-        if (executeResolverRef.current) {
-          executeResolverRef.current = null;
-          executeRejecterRef.current = null;
-          executeTimeoutRef.current = null;
-          reject(new Error('Turnstile verification timed out.'));
-        }
-      }, 10000);
-    });
-  };
-
   const onSubmit = handleSubmit(async (values) => {
     setSubmitState({ status: 'idle' });
 
     try {
-      const turnstileToken = await getTurnstileToken();
+      const turnstileToken = await getToken();
       const response = await fetch('/api/contact', {
         method: 'POST',
         headers: {
@@ -294,7 +120,7 @@ export function ContactForm() {
 
   return (
     <>
-      <form onSubmit={onSubmit} className="space-y-5" noValidate>
+      <form onSubmit={onSubmit} onFocus={prepare} className="space-y-5" noValidate>
         <div className="grid gap-5 sm:grid-cols-2">
           <Field label="Name" error={errors.name?.message} required>
             <input
@@ -351,7 +177,7 @@ export function ContactForm() {
           />
         </Field>
 
-        <div id={turnstileId} className="sr-only" aria-hidden="true" />
+        <div ref={containerRef} />
 
         <div className="flex flex-col gap-4 border-t border-navy/10 pt-6">
           <button
@@ -359,12 +185,7 @@ export function ContactForm() {
             disabled={isSubmitting}
             className="inline-flex min-h-12 items-center justify-center gap-3 overflow-hidden rounded-[1rem] bg-[linear-gradient(180deg,rgba(13,27,42,0.98),rgba(30,47,68,0.98))] px-6 py-3.5 text-sm font-medium uppercase tracking-[0.14em] text-white transition hover:bg-accent disabled:cursor-not-allowed disabled:opacity-60"
           >
-            <span
-              className={cn(
-                'inline-flex items-center gap-3 transition-all duration-300',
-                isSubmitting ? 'translate-y-0 opacity-100' : 'translate-y-0 opacity-100',
-              )}
-            >
+            <span className="inline-flex items-center gap-3">
               {isSubmitting ? (
                 <>
                   <LoaderCircle className="h-4 w-4 animate-spin" />
@@ -391,11 +212,12 @@ export function ContactForm() {
             </div>
           ) : null}
 
-          {submitState.status === 'error' && !toast ? <p className="text-sm text-gold-600">{submitState.message}</p> : null}
+          {submitState.status === 'error' ? <p role="alert" className="text-sm text-gold-600">{submitState.message}</p> : null}
         </div>
       </form>
 
-      {toast ? (
+      {/* Rendered in the body: the animated form card would otherwise hold a fixed element inside itself. */}
+      {toast ? createPortal(
         <div
           className={cn(
             'fixed right-4 top-24 z-50 max-w-sm rounded-2xl border px-4 py-3 text-sm shadow-2xl backdrop-blur animate-in slide-in-from-top-3 duration-300',
@@ -407,7 +229,8 @@ export function ContactForm() {
           aria-live="polite"
         >
           {toast.message}
-        </div>
+        </div>,
+        document.body,
       ) : null}
     </>
   );
