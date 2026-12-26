@@ -3,7 +3,6 @@
 import {LazyMotion, domAnimation, m} from 'framer-motion';
 import {useReducedMotionSafe} from '@/hooks/useReducedMotionSafe';
 import SectionLabel from '@/components/ui/SectionLabel';
-import Link from 'next/link';
 import {SERVICES} from '@/lib/constants';
 
 const containerVariants = {
@@ -84,12 +83,7 @@ export default function ServicesGrid() {
                 <div className="flex items-start gap-3">
                   <span className="mt-0.5 text-xl">{service.icon}</span>
                   <h3 className="font-heading text-base font-semibold leading-snug text-white">
-                    <Link
-                      href={`/services/${service.slug}`}
-                      className="text-inherit no-underline after:absolute after:inset-0"
-                    >
-                      {service.title}
-                    </Link>
+                    {service.title}
                   </h3>
                 </div>
 
